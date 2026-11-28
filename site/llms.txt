@@ -8,3 +8,7 @@
 
 Every chapter below is a Markdown file. The whole guide in one file is at
 {{base}}llms-full.txt ({{size}}). This is not a Temenos document.
+
+Agent skills for looking jBC up in this guide, and for writing jBC and
+running it with the jbcc compiler, are at
+https://github.com/jbc-lang/jbc-skills.

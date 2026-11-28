@@ -50,7 +50,6 @@ jbc-lang.org.
 | `site/favicon.svg`, `site/favicon-32.png`, `site/apple-touch-icon.png` | The browser-tab icon. The two PNG files are made from the SVG by hand. |
 | `site/llms.txt` | The opening lines of the published `llms.txt`. |
 | `justfile` | Shortcuts for the commands below. |
-| `skills/jbc/SKILL.md` | A skill that teaches Claude Code and Codex to answer from the guide. |
 | `.github/workflows/publish.yml` | Rebuilds and publishes the site on every change. |
 | `images/` | Original image files; the guide embeds its images inline, and the build writes them back out as files (see below). Also the project logo, `jbc-logo.svg` and `jbc-logo.png`. |
 | `markdown.css` | Stylesheet of the old single-file HTML export; not used by the site. |
@@ -322,10 +321,13 @@ HTML:
 
 To use it, give the assistant the address of `llms.txt` and ask your question.
 
-For Claude Code and Codex there is also a skill, `skills/jbc/SKILL.md`, which
-tells the assistant how to find a chapter and to answer from the guide rather
-than from memory. To install it, copy the `skills/jbc` folder into
-`~/.claude/skills/` or `~/.codex/skills/`.
+For Claude Code, Codex and other coding agents there are skills in
+[jbc-lang/jbc-skills](https://github.com/jbc-lang/jbc-skills): `jbc` tells
+the assistant how to find a chapter and to answer from the guide rather than
+from memory, and `jbc-program` has it write jBC, run it with jbcc and check
+the output. Install them with `npx skills add jbc-lang/jbc-skills`, as a
+Claude Code plugin, or from npm as
+[jbc-skills](https://www.npmjs.com/package/jbc-skills).
 
 These files are the guide's own text with three changes: links between
 chapters become full addresses, the two inline images are replaced by their

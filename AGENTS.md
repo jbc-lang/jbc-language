@@ -16,8 +16,9 @@ built. This file covers the constraints that are easy to break.
   is not tracked.
 - The `gh-pages` branch is build output, written by the publish workflow. Never
   commit to it by hand.
-- `skills/jbc/SKILL.md` is a skill for Claude Code and Codex that reads the
-  published site. It is not used by the build.
+- The agent skills for jBC, including `jbc`, which answers from the
+  published site, live in
+  [jbc-lang/jbc-skills](https://github.com/jbc-lang/jbc-skills), not here.
 
 ## The published site is the reference
 
@@ -65,9 +66,9 @@ There are no unit tests. A change to the build is checked with:
 
 - **Chapter file names.** `slugify` decides them. The same names are used by
   the chapter pages, the `.md` files, `llms.txt`, `search.json`, the anchors in
-  `all.html` and the rule described in `skills/jbc/SKILL.md` and in the README.
-  Change them together, and remember that published addresses are linked from
-  elsewhere.
+  `all.html` and the rule described in the README and in the `jbc` skill of
+  jbc-lang/jbc-skills. Change them together, and remember that published
+  addresses are linked from elsewhere.
 - **Absolute addresses.** The pages use `/search.js`, `/all.html` and
   `/llms.txt`. The site is served from the root of its domain; keep it so.
 - **Anchors in `all.html`** carry the prefix in `ANCHOR`, which `site/search.js`
