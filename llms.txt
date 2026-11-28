@@ -9,6 +9,10 @@
 Every chapter below is a Markdown file. The whole guide in one file is at
 https://jbc-lang.org/llms-full.txt (576 KB). This is not a Temenos document.
 
+Agent skills for looking jBC up in this guide, and for writing jBC and
+running it with the jbcc compiler, are at
+https://github.com/jbc-lang/jbc-skills.
+
 ## jBC Programmers Reference Guide
 
 - [Preface](https://jbc-lang.org/pages/preface.md): jBC is a programming language that is used in jBASE post-relational (multi-value) DBMS
