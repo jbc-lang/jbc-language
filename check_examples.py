@@ -30,11 +30,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 # Keep in step with `version` in jbc-playground/jbcc-wheel.mjs.
-JBCC_VERSION = "0.10.0"
+JBCC_VERSION = "0.11.0"
 RUN_SECONDS = 5
 # Blocks written to stop with an error, by hash: they get a Run button when
-# they build and stop with a message on stderr, which the playground shows
-# with the exit status. List only blocks whose chapter is about the error;
+# they build and stop with a nonzero status and a message, which the
+# playground shows with the exit status. Since jbcc 0.11.0, ABORT with a
+# message TAFC knows prints it on stdout, as TAFC does. List only blocks whose chapter is about the error;
 # a hash goes stale when the text changes and then the block loses its button.
 EXPECTED_ERRORS = {
     "ca90103a",  # abort: ABORT 201 on a file with a random name
@@ -121,7 +122,7 @@ def browser_translates(codes):
 def check(jbcc, work, code):
     """True if jbcc builds the code and the program prints something and
     exits with status 0, or, for a block in EXPECTED_ERRORS, stops with a
-    message on stderr. A program that prints nothing, such as "CLEAR"
+    nonzero status and a message. A program that prints nothing, such as "CLEAR"
     alone, shows nothing in the playground either."""
     if not has_statements(code):
         return False
@@ -138,7 +139,7 @@ def check(jbcc, work, code):
             [str(program)], cwd=str(work), stdin=subprocess.DEVNULL, capture_output=True, timeout=RUN_SECONDS
         )
         if name in EXPECTED_ERRORS:
-            return ran.returncode != 0 and ran.stderr.strip() != b""
+            return ran.returncode != 0 and (ran.stdout + ran.stderr).strip() != b""
         return ran.returncode == 0 and ran.stdout.strip() != b""
     except subprocess.TimeoutExpired:
         return False

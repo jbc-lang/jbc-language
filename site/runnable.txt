@@ -1,4 +1,4 @@
-# Code blocks that jbcc 0.10.0, the playground's compiler, builds and runs
+# Code blocks that jbcc 0.11.0, the playground's compiler, builds and runs
 # prints something and exits with status 0, or stops with the error it shows:
 # <chapter file name> <hashes>.
 # Written by check_examples.py (`just examples`); do not edit by hand.
