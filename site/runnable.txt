@@ -1,4 +1,4 @@
-# Code blocks that jbcc 0.8.1, the playground's compiler, builds and runs
+# Code blocks that jbcc 0.10.0, the playground's compiler, builds and runs
 # prints something and exits with status 0, or stops with the error it shows:
 # <chapter file name> <hashes>.
 # Written by check_examples.py (`just examples`); do not edit by hand.
@@ -44,6 +44,7 @@ clearcommon cede39e0
 clearselect 0a92d939
 col1_and_col2 5f7b2a1c
 collectdata 7241320b
+comments 87ec2ac0
 common 50710db1 9c8d168e
 compare 4812b467
 continue 5c00968c
@@ -63,6 +64,7 @@ divs 91564cfa
 dround 3e01e892
 dtx 3c349ad1
 dynamic_arrays c4f40a12
+dyntoxml 218678f4
 ebcdic e78a07a0
 eqs f55db6af
 equate 501e34e7
@@ -121,7 +123,7 @@ numeric_variables 25a3d509
 oconv 78f5d86f 708d15ea 93ffb9d2
 ongoto acda2ec9
 ors 37ebe905
-other_notes 8f850f3c 0229a59a 49309eb5 8fb5997a ddb46708 a734bf22
+other_notes 8f850f3c 0229a59a 49309eb5 8fb5997a ddb46708 a734bf22 d86f4e5b
 out 8091155d
 precision 70ff3658 bdc7a612
 preface 82d92242
