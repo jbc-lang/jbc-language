@@ -91,7 +91,7 @@ https://github.com/jbc-lang/jbc-skills.
 - [@UID](https://jbc-lang.org/pages/@uid.md): Returns information from ROOT.THREAD for port @user
 - [@USER.ROOT, @USER.THREAD and @USERSTATS](https://jbc-lang.org/pages/@userroot_@userthread_and_@userstats.md): The use of the @USER.ROOT command allows a jBC program to store and retrieve a string of up to 63 bytes that is unique to that user
 
-## jBC Functions and Statements (@ - E)
+## jBC Functions and Statements
 
 - [@](https://jbc-lang.org/pages/@.md): Use the @ function to position the cursor to a specific point on the terminal screen
 - [@ (SCREENCODE)](https://jbc-lang.org/pages/@_screencode.md): Use @(SCREENCODE) to output control sequences according to the capabilities of the terminal
@@ -197,9 +197,6 @@ https://github.com/jbc-lang/jbc-skills.
 - [EXIT](https://jbc-lang.org/pages/exit.md): The EXIT statement halts the execution of a program and returns a numeric exit code to the parent process
 - [EXP](https://jbc-lang.org/pages/exp.md): The EXP function returns the mathematical constant to the specified power
 - [EXTRACT](https://jbc-lang.org/pages/extract.md): The EXTRACT function is an alternative method of accessing values in a dynamic array other than using the <n,n,n> syntax described earlier
-
-## jBC Functions and Statements (F - J)
-
 - [FADD](https://jbc-lang.org/pages/fadd.md): The FADD function performs floating point addition of two numeric values
 - [FDIV](https://jbc-lang.org/pages/fdiv.md): The FDIV function performs floating point division on two numeric values. (Similarly, FMUL does the multiplication.)
 - [FIELD](https://jbc-lang.org/pages/field.md): The FIELD function returns a multi-character delimited field from within a string
@@ -209,13 +206,13 @@ https://github.com/jbc-lang/jbc-skills.
 - [FILEUNLOCK](https://jbc-lang.org/pages/fileunlock.md): Use the FILEUNLOCK statement to release a file lock set by the FILELOCK statement
 - [FIND](https://jbc-lang.org/pages/find.md): The FIND statement determines if a specified string fully matches to an element in a dynamic array
 - [FINDSTR](https://jbc-lang.org/pages/findstr.md): The FINDSTR statement locates a string as a substring of a dynamic array element
-- [FORMLIST](https://jbc-lang.org/pages/formlist.md): The FORMLIST statement creates an active select list from a dynamic array
 - [FLUSH](https://jbc-lang.org/pages/flush.md): Writes all the buffers for a sequential I/O file immediately
 - [FMT](https://jbc-lang.org/pages/fmt.md): Format data according to mask definition
 - [FMTS](https://jbc-lang.org/pages/fmts.md): Use the FMTS function to format elements of dynamic array for output
 - [FOLD](https://jbc-lang.org/pages/fold.md): The FOLD function re-delimits a string by replacing spaces with attribute marks at positions defined by a length parameter
 - [FOOTING](https://jbc-lang.org/pages/footing.md): The FOOTING statement halts all subsequent output to the terminal at the end of each output page
 - [FOR](https://jbc-lang.org/pages/for.md): The FOR statement allows the construction of looping constructs within the program, which is controlled by a counting variable; this can be...
+- [FORMLIST](https://jbc-lang.org/pages/formlist.md): The FORMLIST statement creates an active select list from a dynamic array
 - [FSUB](https://jbc-lang.org/pages/fsub.md): The FSUB function performs floating-point subtraction on two numeric values
 - [FUNCTION](https://jbc-lang.org/pages/function.md): Identifies a user-defined function, which can be invoked by other jBC programs, arguments to the function can optionally be declared
 - [GES](https://jbc-lang.org/pages/ges.md): Use the GES function to test if elements of one dynamic array are greater than or equal to corresponding elements of another dynamic array
@@ -246,8 +243,8 @@ https://github.com/jbc-lang/jbc-skills.
 - [INSERT](https://jbc-lang.org/pages/insert.md): INSERT is the function form of the INS statement, with preference given to the use of INS
 - [INT](https://jbc-lang.org/pages/int.md): The INT function truncates a numeric value into its nearest integer form
 - [IOCTL](https://jbc-lang.org/pages/ioctl.md): The jBC language provides an intrinsic function called IOCTL that behaves in a similar manner to the C function ioctl()
-- [ISALPHA](https://jbc-lang.org/pages/isalpha.md): The ISALPHA function will check that the expression consists of entirely alphabetic characters
 - [ISALNUM](https://jbc-lang.org/pages/isalnum.md): The ISALNUM function will check that the expression consists of entirely alphanumeric characters
+- [ISALPHA](https://jbc-lang.org/pages/isalpha.md): The ISALPHA function will check that the expression consists of entirely alphabetic characters
 - [ISCNTRL](https://jbc-lang.org/pages/iscntrl.md): The ISCNTRL function will check that the expression consists entirely of control characters
 - [ISDIGIT](https://jbc-lang.org/pages/isdigit.md): The ISDIGIT function will check that the expression consists of entirely numeric characters
 - [ISLOWER](https://jbc-lang.org/pages/islower.md): The ISLOWER function will check that the expression consists of entirely lower case characters
@@ -264,10 +261,6 @@ https://github.com/jbc-lang/jbc-skills.
 - [JQLFETCH](https://jbc-lang.org/pages/jqlfetch.md): JQLFETCH is used to fetch the next result in a compiled jQL statement
 - [JQLGETPROPERTY](https://jbc-lang.org/pages/jqlgetproperty.md): JQLGETPROPERTY is used to get the property of a compiled jQL statement
 - [JQLPUTPROPERTY](https://jbc-lang.org/pages/jqlputproperty.md): JQLPUTPROPERTY sets a property in a compiled jQL statement
-- [Sample program illustrating the usage of compiled jQL statement:](https://jbc-lang.org/pages/sample_program_illustrating_the_usage_of_compiled_jql_statement.md)
-
-## jBC Functions and Statements (K - O)
-
 - [KEYIN](https://jbc-lang.org/pages/keyin.md): KEYIN function is used to read a single character from the input buffer and return it
 - [LATIN1](https://jbc-lang.org/pages/latin1.md): LATIN1 function converts a UTF-8 byte sequence into the binary or latin1 equivalent
 - [LEFT](https://jbc-lang.org/pages/left.md): The LEFT function extracts a sub-string of a specified length from the beginning of a string
@@ -327,9 +320,6 @@ https://github.com/jbc-lang/jbc-skills.
 - [OSREAD](https://jbc-lang.org/pages/osread.md): OSREAD reads an OS file
 - [OSWRITE](https://jbc-lang.org/pages/oswrite.md): The OSWRITE command writes the contents of an expression to a sequential file
 - [OUT](https://jbc-lang.org/pages/out.md): OUT statement is used to send raw characters to the current output device (normally the terminal)
-
-## jBC Functions and Statements (P - T)
-
 - [PAGE](https://jbc-lang.org/pages/page.md): PAGE command is used to print any FOOTING statement, throw a PAGE and print any heading statement on the current output device
 - [PAUSE](https://jbc-lang.org/pages/pause.md): PAUSE statement allows processing to be suspended until an external event triggered by a WAKE statement from another process or a timeout...
 - [PERFORM](https://jbc-lang.org/pages/perform.md): PERFORM is synonymous with EXECUTE
@@ -420,13 +410,10 @@ https://github.com/jbc-lang/jbc-skills.
 - [TRIMBS](https://jbc-lang.org/pages/trimbs.md): TRIMBS function is used to remove all trailing spaces from each element of dynamic.array
 - [TRIMF](https://jbc-lang.org/pages/trimf.md): TRIMF() function is equivalent to TRIM(expression, " ", "L")
 - [TRIMFS](https://jbc-lang.org/pages/trimfs.md): TRIMFS function is used to remove all leading spaces from each element of dynamic.array
-
-## jBC Functions and Statements (U - X)
-
+- [UDTEXECUTE](https://jbc-lang.org/pages/udtexecute.md): See also: EXECUTE
 - [UNASSIGNED](https://jbc-lang.org/pages/unassigned.md): UNASSIGNED function allows a program to determine whether a variable has been assigned a value
 - [UNIQUEKEY](https://jbc-lang.org/pages/uniquekey.md): UNIQUEKEY returns a unique 36-byte character key
 - [UNLOCK](https://jbc-lang.org/pages/unlock.md): UNLOCK statement releases a previously LOCKed execution lock
-- [UDTEXECUTE](https://jbc-lang.org/pages/udtexecute.md): See also: EXECUTE
 - [UPCASE](https://jbc-lang.org/pages/upcase.md): See: DOWNCASE
 - [UTF8](https://jbc-lang.org/pages/utf8.md): UTF8 function converts a latin1 or binary string into the UTF-8 equivalent byte sequence
 - [WAKE](https://jbc-lang.org/pages/wake.md): WAKE statement is used to wake a suspended process, which has executed a PAUSE statement

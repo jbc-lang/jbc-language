@@ -171,13 +171,13 @@
 <url><loc>https://jbc-lang.org/pages/fileunlock.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/find.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/findstr.html</loc><lastmod>2022-07-16</lastmod></url>
-<url><loc>https://jbc-lang.org/pages/formlist.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/flush.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/fmt.html</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/fmts.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/fold.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/footing.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/for.html</loc><lastmod>2022-07-16</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/formlist.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/fsub.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/function.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/ges.html</loc><lastmod>2022-07-16</lastmod></url>
@@ -208,8 +208,8 @@
 <url><loc>https://jbc-lang.org/pages/insert.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/int.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/ioctl.html</loc><lastmod>2022-08-30</lastmod></url>
-<url><loc>https://jbc-lang.org/pages/isalpha.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/isalnum.html</loc><lastmod>2022-07-16</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/isalpha.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/iscntrl.html</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/isdigit.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/islower.html</loc><lastmod>2022-07-16</lastmod></url>
@@ -225,8 +225,7 @@
 <url><loc>https://jbc-lang.org/pages/jqlexecute.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/jqlfetch.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/jqlgetproperty.html</loc><lastmod>2022-07-16</lastmod></url>
-<url><loc>https://jbc-lang.org/pages/jqlputproperty.html</loc><lastmod>2022-07-16</lastmod></url>
-<url><loc>https://jbc-lang.org/pages/sample_program_illustrating_the_usage_of_compiled_jql_statement.html</loc><lastmod>2022-07-16</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/jqlputproperty.html</loc><lastmod>2026-11-30</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/keyin.html</loc><lastmod>2022-08-30</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/latin1.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/left.html</loc><lastmod>2022-07-16</lastmod></url>
@@ -376,10 +375,10 @@
 <url><loc>https://jbc-lang.org/pages/trimbs.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/trimf.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/trimfs.html</loc><lastmod>2022-07-16</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/udtexecute.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/unassigned.html</loc><lastmod>2022-08-31</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/uniquekey.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/unlock.html</loc><lastmod>2022-07-16</lastmod></url>
-<url><loc>https://jbc-lang.org/pages/udtexecute.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/upcase.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/utf8.html</loc><lastmod>2022-08-31</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/wake.html</loc><lastmod>2022-07-16</lastmod></url>
