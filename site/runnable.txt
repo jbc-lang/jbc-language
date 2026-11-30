@@ -1,10 +1,11 @@
-# Code blocks that jbcc 0.13.0, the playground's compiler, builds and runs
+# Code blocks that jbcc 0.14.1, the playground's compiler, builds and runs
 # prints something and exits with status 0, or stops with the error it shows:
 # <chapter file name> <hashes>.
 # Written by check_examples.py (`just examples`); do not edit by hand.
 @date 05a9c1be
 @day a9f93df3
 @eof 137876ec
+@userroot_@userthread_and_@userstats cc175923
 abort ca90103a
 abs 2ce5b5e7
 abss 28199d12
@@ -53,7 +54,6 @@ convert_statement acc33a62
 cos d9a540b5
 count 2fe282f9 8039da0c
 counts f03824a5
-data cd5d1404
 date 9e88c89f
 dcount 05f9352d
 del e8c3f295
@@ -146,6 +146,7 @@ smul d94f0ad8 fd9faae8
 sort 3ff9a6f6
 splice 56378fd2
 sqrt 2299ce02
+sselect 95ed08de f7d91346
 ssub fe5f3f3a
 status fd534dc6
 string_variables 9f673c5a 8a4ce289 4725c14f 01672ee4 88b4c60b e2084775 29577c3b
