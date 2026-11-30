@@ -1618,7 +1618,7 @@ have spawned.
 
 &lt;52,n> Any data set by the application using @USER.THREAD
 
-# jBC Functions and Statements (@ - E)
+# jBC Functions and Statements
 
 ## @
 
@@ -6483,8 +6483,6 @@ jQL statement (angle brackets notation won't work), e.g.:
     &nbsp;
     5</pre>
 
-# jBC Functions and Statements (F - J)
-
 ## FADD
 
 <a name="FADD"/>
@@ -6920,44 +6918,6 @@ clauses if required.
        FINDSTR 'XY' IN V.ARRAY SETTING V.FLD, V.VAL ELSE NULL
        CRT V.FLD, V.VAL            ;*   2       3
 
-## FORMLIST
-
-<a name="FORMLIST"/>
-
-The FORMLIST statement creates an active select list from a
-dynamic array.
-
-### COMMAND SYNTAX
-
-    FORMLIST dyn.array { TO listname | listnum }
-
-### SYNTAX ELEMENTS
-
-**dyn.array** specifies the dynamic array from which the active
-select list is to be created
-
-If **listname** is specified then the newly created list will be
-placed in the variable. Alternatively, a select list number in the
-range 0 to 10 can be specified with listnum. If neither listname
-nor listnum is specified then the default list variable will be
-assumed.
-
-### NOTES
-
-See also: [DELETELIST](#DELETELIST), [READLIST](#READLIST), [WRITELIST](#WRITELIST)
-
-### EXAMPLE
-
-    MyList = "key1":@AM:"key2":@AM:"key3"
-    FORMLIST MyList TO ListVar
-    //
-    LOOP
-       READNEXT Key FROM ListVar ELSE EXIT
-       READ Item FROM Key THEN
-       * Do whatever processing is necessary on Item
-       END
-    REPEAT
-
 ## FLUSH
 
 Writes all the buffers for a sequential I/O file immediately. Normally,
@@ -7356,6 +7316,44 @@ See also: [BREAK](#BREAK), [CONTINUE](#CONTINUE).
        NEXT V.I
        CRT V.ARRAY<6>                          ;* Element #9
        CRT V.ARRAY<3>                          ;* Element #3
+
+## FORMLIST
+
+<a name="FORMLIST"/>
+
+The FORMLIST statement creates an active select list from a
+dynamic array.
+
+### COMMAND SYNTAX
+
+    FORMLIST dyn.array { TO listname | listnum }
+
+### SYNTAX ELEMENTS
+
+**dyn.array** specifies the dynamic array from which the active
+select list is to be created
+
+If **listname** is specified then the newly created list will be
+placed in the variable. Alternatively, a select list number in the
+range 0 to 10 can be specified with listnum. If neither listname
+nor listnum is specified then the default list variable will be
+assumed.
+
+### NOTES
+
+See also: [DELETELIST](#DELETELIST), [READLIST](#READLIST), [WRITELIST](#WRITELIST)
+
+### EXAMPLE
+
+    MyList = "key1":@AM:"key2":@AM:"key3"
+    FORMLIST MyList TO ListVar
+    //
+    LOOP
+       READNEXT Key FROM ListVar ELSE EXIT
+       READ Item FROM Key THEN
+       * Do whatever processing is necessary on Item
+       END
+    REPEAT
 
 ## FSUB
 
@@ -8921,18 +8919,7 @@ of locks taken should include the lock taken by this program.
     PRINT "The lock ID for the key is " : parm
     PRINT "Our process id is " : getpid()
 
-## ISALPHA
-
-The ISALPHA function will check that the expression consists of entirely
-alphabetic characters.
-
-### COMMAND SYNTAX
-
-    ISALPHA(expression)
-
-Same as [ALPHA](#ALPHA).
-
-## ISALNUM##
+## ISALNUM
 
 The ISALNUM function will check that the expression consists of
 entirely alphanumeric characters.
@@ -8966,6 +8953,17 @@ Extending the example for [ALPHA](#ALPHA):
        CRT ISALPHA(V.STRING)             ;* 0
     * check if there are only alphanumeric characters
        CRT ISALNUM(V.STRING)             ;* 1
+
+## ISALPHA
+
+The ISALPHA function will check that the expression consists of entirely
+alphabetic characters.
+
+### COMMAND SYNTAX
+
+    ISALPHA(expression)
+
+Same as [ALPHA](#ALPHA).
 
 ## ISCNTRL
 
@@ -9054,7 +9052,7 @@ any characters, which are not lower case characters.
 When the ISLOWER function is used in International Mode the properties of
 each character is determined according to the Unicode Standard
 
-## ISPRINT##
+## ISPRINT
 
 The ISPRINT function will check that the expression consists of entirely
 printable characters.
@@ -9674,7 +9672,9 @@ separating the compile and execute into two functions. After compiling,
 it is possible to examine the properties and set properties before
 executing.
 
-## Sample program illustrating the usage of compiled jQL statement:
+### EXAMPLE
+
+Sample program illustrating the usage of a compiled jQL statement:
 
     INCLUDE jQLProperties.h
        //
@@ -9725,8 +9725,6 @@ Output:
     @ID #488:	80044228
     @ID #489:	80044233
     @ID #490:	80045024</pre>
-
-# jBC Functions and Statements (K - O)
 
 ## KEYIN
 
@@ -12613,8 +12611,6 @@ specified and then sent directly to the output advice.
     BELL ;* Sound terminal bell
     FOR I = 32 TO 127 ; OUT I ; NEXT I ;* Printable chars
     BELL
-
-# jBC Functions and Statements (P - T)
 
 ## PAGE
 
@@ -16911,7 +16907,9 @@ Output:
     "Use    ^the   ]^source Luke   !  "
     " Use^ the]^source Luke   !"</pre>
 
-# jBC Functions and Statements (U - X)
+## UDTEXECUTE
+
+See also: [EXECUTE](#EXECUTE)
 
 ## UNASSIGNED
 
@@ -17010,10 +17008,6 @@ See also: [LOCK](#LOCK)
     LOCK 23 ; LOCK 32
     ......
     UNLOCK
-
-## UDTEXECUTE
-
-See also: [EXECUTE](#EXECUTE)
 
 ## UPCASE
 

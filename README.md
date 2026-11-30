@@ -79,7 +79,7 @@ This writes the site to `_site/`:
 - `index.css`, `search.css`, `mobile.css` and `print.css`, still published for any page that links them, although the site's own pages carry the rules inline,
 - `sidebar.js` and `content.js`,
 - `site.webmanifest`,
-- `pages/`, one HTML file per chapter (414 at the moment),
+- `pages/`, one HTML file per chapter (411 at the moment),
 - `all.html`, every chapter in one page (see below),
 - `search.json`, `search.js` and `search.css`, the full-text search (see below),
 - `mobile.js` and `mobile.css`, the layout for narrow screens (see below),
