@@ -3,6 +3,7 @@ color-scheme: light dark;
 --page: #F4F4F4; --panel: #FFF; --text: #302F2D; --strong: #242220;
 --muted: #767573; --faint: #CCC; --line: #BBB; --shadow: #CCC;
 --glow: #FFF; --table: #000; --code: #302F2D; --code-text: #F2F0EE;
+--inline-code: #E5E3E0;
 --hit: #FFE680; --hit-text: inherit; --pressed: #E9E9E9;
 --link: #0000EE; --visited: #551A8B;
 }
@@ -11,6 +12,7 @@ color-scheme: light dark;
 --page: #1C1B1A; --panel: #252422; --text: #E4E1DC; --strong: #F4F2EF;
 --muted: #A3A09B; --faint: #5A5754; --line: #3A3937; --shadow: rgba(0, 0, 0, 0.6);
 --glow: transparent; --table: #E4E1DC; --code: #2E2D2B; --code-text: #F2F0EE;
+--inline-code: #393735;
 --hit: #6B5A00; --hit-text: #FFF; --pressed: #3A3937;
 --link: #8AB4F8; --visited: #C58AF9;
 }
@@ -167,6 +169,15 @@ border-bottom: 2px solid;
 #content table td {
 color: var(--table);
 padding: 9px 18px 0px 8px;
+}
+#content :is(p, li, td, th) :is(code, samp) {
+background: var(--inline-code);
+color: var(--strong);
+border-radius: 3px;
+padding: 0.12em 0.3em;
+-webkit-box-decoration-break: clone;
+box-decoration-break: clone;
+overflow-wrap: anywhere;
 }
 #content pre {
 background: var(--code);
