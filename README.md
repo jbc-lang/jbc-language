@@ -275,7 +275,7 @@ with an error, such as the `ABORT` example. They are listed by hash in
 nonzero status and a message, which the playground shows with the exit
 status. Add a block there only when its chapter is about that error: a block that fails
 because a file is missing or an emulation differs would show the wrong
-thing. In November 2026, with jbcc 0.14.1, 198 of the 1,018 blocks qualified.
+thing. In December 2026, with jbcc 0.15.0, 220 of the 1,043 blocks qualified.
 
 Run `just examples` after changing code in the guide, and when the
 playground moves to another jbcc version (`JBCC_VERSION` in
