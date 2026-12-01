@@ -17,6 +17,7 @@ color-scheme: light dark;
 --page: #F4F4F4; --panel: #FFF; --text: #302F2D; --strong: #242220;
 --muted: #767573; --faint: #CCC; --line: #BBB; --shadow: #CCC;
 --glow: #FFF; --table: #000; --code: #302F2D; --code-text: #F2F0EE;
+--inline-code: #E5E3E0;
 --hit: #FFE680; --hit-text: inherit; --pressed: #E9E9E9;
 --link: #0000EE; --visited: #551A8B;
 }
@@ -25,6 +26,7 @@ color-scheme: light dark;
 --page: #1C1B1A; --panel: #252422; --text: #E4E1DC; --strong: #F4F2EF;
 --muted: #A3A09B; --faint: #5A5754; --line: #3A3937; --shadow: rgba(0, 0, 0, 0.6);
 --glow: transparent; --table: #E4E1DC; --code: #2E2D2B; --code-text: #F2F0EE;
+--inline-code: #393735;
 --hit: #6B5A00; --hit-text: #FFF; --pressed: #3A3937;
 --link: #8AB4F8; --visited: #C58AF9;
 }
@@ -180,6 +182,15 @@ border-bottom: 2px solid;
 #content table td {
 color: var(--table);
 padding: 9px 18px 0px 8px;
+}
+#content :is(p, li, td, th) :is(code, samp) {
+background: var(--inline-code);
+color: var(--strong);
+border-radius: 3px;
+padding: 0.12em 0.3em;
+-webkit-box-decoration-break: clone;
+box-decoration-break: clone;
+overflow-wrap: anywhere;
 }
 #content pre {
 background: var(--code);
@@ -403,6 +414,7 @@ margin-top: 8px;
 :root {
 --page: #FFF; --panel: #FFF; --text: #000; --strong: #000; --muted: #444;
 --faint: #888; --line: #CCC; --glow: transparent; --table: #000;
+--inline-code: #EEE;
 --link: #000; --visited: #000; --hit: transparent; --hit-text: inherit;
 }
 #skip, #search, #sidebar, #links, #pager, #search-results, #menu-toggle, .copy-button, .heading-anchor {
@@ -475,6 +487,13 @@ break-inside: avoid;
 <li><a href="tafc_releases.html">TAFC releases</a></li>
 <li><a href="what_is_t24.html">What is T24</a></li>
 <li><a href="jbc_jbase_features.html">jBC/jBASE features</a></li>
+</ul>
+<h2>jBC by example</h2>
+<ul><li><a href="first_jbc_programs.html">First jBC programs</a></li>
+<li><a href="loops_and_strings.html">Loops and strings</a></li>
+<li><a href="multivalue_records_and_arrays.html">MultiValue records and arrays</a></li>
+<li><a href="routines_conversions_and_files.html">Routines, conversions and files</a></li>
+<li><a href="complete_programs.html">Complete programs</a></li>
 </ul>
 <h2>Introduction to some jBC syntax features</h2>
 <ul><li><a href="note.html">Note</a></li>
@@ -895,6 +914,7 @@ break-inside: avoid;
 <p>Start with the <a href="../">preface</a>, read the <a href="../all.html">whole guide on one page</a>, browse the <a href="../grammar/jbc.html">grammar diagrams</a> or try jBC in the <a href="https://online.jbc-lang.org/">online playground</a>. The experimental <a href="https://pypi.org/project/jbcc/">jbcc compiler</a> translates jBC to C. Coding agents such as Claude Code and Codex can use the <a href="https://github.com/jbc-lang/jbc-skills">jBC skills</a> to answer from this guide and to write and run jBC with jbcc.</p>
 <h2>Parts</h2>
 <ul><li><a href="../">jBC Programmers Reference Guide</a> &middot; 5 chapters</li>
+<li><a href="first_jbc_programs.html">jBC by example</a> &middot; 5 chapters</li>
 <li><a href="note.html">Introduction to some jBC syntax features</a> &middot; 12 chapters</li>
 <li><a href="recommendations_not_rules.html">Guidelines for writing the source code</a> &middot; 1 chapter</li>
 <li><a href="minimum_set_of_variables_necessary_to_start_development.html">Environment variables relevant to jBC programming</a> &middot; 6 chapters</li>
@@ -902,7 +922,7 @@ break-inside: avoid;
 <li><a href="introduction_to_jbase_tafc_data_files.html">Data files</a> &middot; 6 chapters</li>
 <li><a href="@am_@fm_@vm_@sm_@tm.html">System ("@") variables</a> &middot; 26 chapters</li>
 <li><a href="@.html">jBC Functions and Statements</a> &middot; 340 chapters</li>
-<li><a href="introduction_to_embedded_sql.html">Embedded SQL for jBC</a> &middot; 4 chapters</li></ul><div id="timestamp">Last update: Mon, 30 Nov 2026 07:45 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=Contents%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fpages%2Fcontents.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20Contents&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fpages%2Fcontents.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/all.html">Single page</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
+<li><a href="introduction_to_embedded_sql.html">Embedded SQL for jBC</a> &middot; 4 chapters</li></ul><div id="timestamp">Last update: Tue, 01 Dec 2026 06:45 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=Contents%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fpages%2Fcontents.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20Contents&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fpages%2Fcontents.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/all.html">Single page</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
 </main>
 </body>
 </html>

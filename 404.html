@@ -8,6 +8,7 @@ color-scheme: light dark;
 --page: #F4F4F4; --panel: #FFF; --text: #302F2D; --strong: #242220;
 --muted: #767573; --faint: #CCC; --line: #BBB; --shadow: #CCC;
 --glow: #FFF; --table: #000; --code: #302F2D; --code-text: #F2F0EE;
+--inline-code: #E5E3E0;
 --hit: #FFE680; --hit-text: inherit; --pressed: #E9E9E9;
 --link: #0000EE; --visited: #551A8B;
 }
@@ -16,6 +17,7 @@ color-scheme: light dark;
 --page: #1C1B1A; --panel: #252422; --text: #E4E1DC; --strong: #F4F2EF;
 --muted: #A3A09B; --faint: #5A5754; --line: #3A3937; --shadow: rgba(0, 0, 0, 0.6);
 --glow: transparent; --table: #E4E1DC; --code: #2E2D2B; --code-text: #F2F0EE;
+--inline-code: #393735;
 --hit: #6B5A00; --hit-text: #FFF; --pressed: #3A3937;
 --link: #8AB4F8; --visited: #C58AF9;
 }
@@ -171,6 +173,15 @@ border-bottom: 2px solid;
 #content table td {
 color: var(--table);
 padding: 9px 18px 0px 8px;
+}
+#content :is(p, li, td, th) :is(code, samp) {
+background: var(--inline-code);
+color: var(--strong);
+border-radius: 3px;
+padding: 0.12em 0.3em;
+-webkit-box-decoration-break: clone;
+box-decoration-break: clone;
+overflow-wrap: anywhere;
 }
 #content pre {
 background: var(--code);
@@ -394,6 +405,7 @@ margin-top: 8px;
 :root {
 --page: #FFF; --panel: #FFF; --text: #000; --strong: #000; --muted: #444;
 --faint: #888; --line: #CCC; --glow: transparent; --table: #000;
+--inline-code: #EEE;
 --link: #000; --visited: #000; --hit: transparent; --hit-text: inherit;
 }
 #skip, #search, #sidebar, #links, #pager, #search-results, #menu-toggle, .copy-button, .heading-anchor {
@@ -466,6 +478,13 @@ break-inside: avoid;
 <li><a href="/pages/tafc_releases.html">TAFC releases</a></li>
 <li><a href="/pages/what_is_t24.html">What is T24</a></li>
 <li><a href="/pages/jbc_jbase_features.html">jBC/jBASE features</a></li>
+</ul>
+<h2>jBC by example</h2>
+<ul><li><a href="/pages/first_jbc_programs.html">First jBC programs</a></li>
+<li><a href="/pages/loops_and_strings.html">Loops and strings</a></li>
+<li><a href="/pages/multivalue_records_and_arrays.html">MultiValue records and arrays</a></li>
+<li><a href="/pages/routines_conversions_and_files.html">Routines, conversions and files</a></li>
+<li><a href="/pages/complete_programs.html">Complete programs</a></li>
 </ul>
 <h2>Introduction to some jBC syntax features</h2>
 <ul><li><a href="/pages/note.html">Note</a></li>

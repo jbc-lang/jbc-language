@@ -17,6 +17,7 @@ color-scheme: light dark;
 --page: #F4F4F4; --panel: #FFF; --text: #302F2D; --strong: #242220;
 --muted: #767573; --faint: #CCC; --line: #BBB; --shadow: #CCC;
 --glow: #FFF; --table: #000; --code: #302F2D; --code-text: #F2F0EE;
+--inline-code: #E5E3E0;
 --hit: #FFE680; --hit-text: inherit; --pressed: #E9E9E9;
 --link: #0000EE; --visited: #551A8B;
 }
@@ -25,6 +26,7 @@ color-scheme: light dark;
 --page: #1C1B1A; --panel: #252422; --text: #E4E1DC; --strong: #F4F2EF;
 --muted: #A3A09B; --faint: #5A5754; --line: #3A3937; --shadow: rgba(0, 0, 0, 0.6);
 --glow: transparent; --table: #E4E1DC; --code: #2E2D2B; --code-text: #F2F0EE;
+--inline-code: #393735;
 --hit: #6B5A00; --hit-text: #FFF; --pressed: #3A3937;
 --link: #8AB4F8; --visited: #C58AF9;
 }
@@ -180,6 +182,15 @@ border-bottom: 2px solid;
 #content table td {
 color: var(--table);
 padding: 9px 18px 0px 8px;
+}
+#content :is(p, li, td, th) :is(code, samp) {
+background: var(--inline-code);
+color: var(--strong);
+border-radius: 3px;
+padding: 0.12em 0.3em;
+-webkit-box-decoration-break: clone;
+box-decoration-break: clone;
+overflow-wrap: anywhere;
 }
 #content pre {
 background: var(--code);
@@ -403,6 +414,7 @@ margin-top: 8px;
 :root {
 --page: #FFF; --panel: #FFF; --text: #000; --strong: #000; --muted: #444;
 --faint: #888; --line: #CCC; --glow: transparent; --table: #000;
+--inline-code: #EEE;
 --link: #000; --visited: #000; --hit: transparent; --hit-text: inherit;
 }
 #skip, #search, #sidebar, #links, #pager, #search-results, #menu-toggle, .copy-button, .heading-anchor {
@@ -468,7 +480,7 @@ break-inside: avoid;
 #content > h1.group:first-of-type, #content > h1.group + h1 { margin-top: 0.67em; }
 #timestamp { margin-top: 4em; }
 </style>
-<meta name="jbc-runnable" content="00901a6a 01672ee4 021b9947 0229a59a 05a9c1be 05f9352d 06a8f026 0a92d939 0dd43852 1013db3c 11c13a7f 131cce41 1360d149 137876ec 14b7f8c9 17040518 19ba9e1d 1a22b991 1a991bdf 1f637968 210fe223 218678f4 2190b027 2299ce02 23ad60bc 25a3d509 2740061d 28199d12 2896ad69 28bc0319 29577c3b 2b644b4b 2c227b84 2cca7330 2ce5b5e7 2e55fb94 2fe282f9 305154e0 34b2b8c7 36a2e85f 37ebe905 3c349ad1 3c5a7029 3e01e892 3e188da8 3ff9a6f6 40a335dc 44d44900 4725c14f 47c35621 4812b467 49309eb5 496d4169 4c8320c2 4d95aa99 4e86aaa5 501e34e7 50710db1 51cfa4c6 526934a5 53ce8e41 56378fd2 57355d5c 57d355e5 58e499b9 59f101cc 5a429f69 5abab97f 5c00968c 5dec580d 5f7b2a1c 60526f65 655424e7 6a07c320 6ac1882c 6d87edd1 6f439c21 708d15ea 70ff3658 711a3eaf 7241320b 73c1d4aa 7602391b 7636b5a1 769a9ffe 78d38a15 78f5d86f 7acd28a1 7e8cef5b 8039da0c 8066a262 8091155d 8099c196 82d92242 83889bf3 83c3d201 83fb8e7b 850d3238 854c1cfa 86025901 87ec2ac0 88b4c60b 89a2c3ae 8a4ce289 8c94e7c2 8da87c6d 8e47222d 8f850f3c 8fb5997a 910ebdca 91564cfa 91cb8e2c 928f6bae 93ffb9d2 95ed08de 9952ac09 9ba38a2a 9c8d168e 9cad26fe 9d6dd987 9dd8f70c 9de67638 9e88c89f 9f673c5a a3f460cb a6e16cc3 a734bf22 a7beced4 a9f93df3 ac86e980 acc33a62 acda2ec9 ad2a823d af5d0515 b25e337d b38ff560 b3a2ceb1 b44a32cd b5c6849c b974dd6d bb481033 bbe1837d bdc7a612 bfd4b9a2 c142bf46 c203d6f2 c2cd1c35 c405e0c3 c4f40a12 c68fd020 c7e9ae34 ca1011bf ca90103a cc175923 cce89855 ce2c34b7 cebaec27 cede39e0 cefec3f6 cf8b7f69 d2a436fd d4d799f2 d732796f d86f4e5b d94f0ad8 d989c613 d9a540b5 dafa3731 db97791e ddb46708 dfcdc79a e2084775 e662f29f e78a07a0 e8c3f295 ea1569fb ec641735 eca2b089 f03824a5 f26b9e73 f3cec003 f414b5b2 f55db6af f6d69975 f70dd207 f78bf017 f7a67d13 f7c05244 f7d91346 f7fbe523 f898c108 f975eee6 f9b0f83b fd534dc6 fd9faae8 fe5f3f3a ff642123 ff91160c">
+<meta name="jbc-runnable" content="00901a6a 01672ee4 021b9947 0229a59a 04bed554 05a9c1be 05f9352d 06a8f026 0a325dd0 0a92d939 0dd43852 1013db3c 11c13a7f 131cce41 1360d149 137876ec 14b7f8c9 16b4113b 16f15393 17040518 19ba9e1d 1a22b991 1a991bdf 1deafeac 1f637968 210fe223 218678f4 2190b027 2299ce02 23ad60bc 25a3d509 2740061d 27d762a5 28199d12 2896ad69 28bc0319 29577c3b 2b644b4b 2c227b84 2cca7330 2ce5b5e7 2e55fb94 2fe282f9 305154e0 34b2b8c7 36a2e85f 37ebe905 3c349ad1 3c5a7029 3e01e892 3e188da8 3ff9a6f6 40a335dc 44d44900 4725c14f 47c35621 4812b467 49309eb5 496d4169 4c8320c2 4d95aa99 4e86aaa5 501e34e7 50710db1 51cfa4c6 526934a5 53ce8e41 56378fd2 57355d5c 57d355e5 58e499b9 59f101cc 5a429f69 5abab97f 5c00968c 5dec580d 5f7b2a1c 60526f65 655424e7 6a07c320 6ac1882c 6d87edd1 6f195167 6f439c21 708d15ea 7093d67f 70ff3658 711a3eaf 7241320b 73c1d4aa 7602391b 7636b5a1 769a9ffe 77feca28 78d38a15 78f5d86f 7a8066ce 7acd28a1 7e8cef5b 7f6e72ec 8039da0c 8066a262 8091155d 8099c196 82b6cf90 82d92242 83889bf3 83c3d201 83fb8e7b 850d3238 854c1cfa 86025901 87ec2ac0 88b4c60b 89a2c3ae 8a4ce289 8c94e7c2 8d65146a 8da87c6d 8e47222d 8f850f3c 8fb5997a 910ebdca 91564cfa 91cb8e2c 928f6bae 93ffb9d2 95ed08de 9952ac09 9ba38a2a 9c8d168e 9cad26fe 9d6dd987 9dd8f70c 9de67638 9e88c89f 9ed08efe 9f673c5a a3f460cb a6e16cc3 a734bf22 a7beced4 a952a875 a9f93df3 ac86e980 acc33a62 acda2ec9 ad2a823d af5d0515 b25e337d b2dce2f4 b38ff560 b3a2ceb1 b44a32cd b5c6849c b974dd6d bb481033 bbe1837d bd208ff4 bdc7a612 bfd4b9a2 c142bf46 c203d6f2 c2cd1c35 c405e0c3 c4f40a12 c68fd020 c7e9ae34 ca1011bf ca90103a cc175923 cce89855 ce2c34b7 cebaec27 cede39e0 cefec3f6 cf8b7f69 d2a436fd d4d799f2 d67c5b66 d732796f d771de96 d7b38341 d86f4e5b d94f0ad8 d989c613 d9a540b5 dafa3731 db0f7c28 db97791e ddb46708 dfcdc79a e0f10ef0 e2084775 e662f29f e78a07a0 e8c3f295 ea1569fb ec641735 eca2b089 f03824a5 f26b9e73 f3cec003 f414b5b2 f55db6af f6d69975 f70dd207 f78bf017 f7a67d13 f7c05244 f7d91346 f7fbe523 f898c108 f975eee6 f9b0f83b fd534dc6 fd9faae8 fe5f3f3a ff642123 ff91160c">
 </head>
 <body>
 <a id="skip" href="#scrollable">Skip to content</a>
@@ -483,6 +495,13 @@ break-inside: avoid;
 <li><a href="#chapter-tafc_releases">TAFC releases</a></li>
 <li><a href="#chapter-what_is_t24">What is T24</a></li>
 <li><a href="#chapter-jbc_jbase_features">jBC/jBASE features</a></li>
+</ul>
+<h2>jBC by example</h2>
+<ul><li><a href="#chapter-first_jbc_programs">First jBC programs</a></li>
+<li><a href="#chapter-loops_and_strings">Loops and strings</a></li>
+<li><a href="#chapter-multivalue_records_and_arrays">MultiValue records and arrays</a></li>
+<li><a href="#chapter-routines_conversions_and_files">Routines, conversions and files</a></li>
+<li><a href="#chapter-complete_programs">Complete programs</a></li>
 </ul>
 <h2>Introduction to some jBC syntax features</h2>
 <ul><li><a href="#chapter-note">Note</a></li>
@@ -910,7 +929,8 @@ break-inside: avoid;
 <p>This is an unofficial document. Use it at your own risk, and read its license agreement carefully.
 </p>
 <h2>Get started</h2>
-<ul><li><strong>Read the guide</strong>: pick a statement or function from the contents, or search for one. Code blocks with a Run button open in the playground.
+<ul><li><strong>Learn <a href="#chapter-first_jbc_programs">jBC by example</a></strong> with short programs you can run and change.
+</li><li><strong>Read the guide</strong>: pick a statement or function from the contents, or search for one. Code blocks with a Run button open in the playground.
 </li><li><strong>Run jBC in your browser</strong> with the <a href="https://online.jbc-lang.org/">jBC Playground</a>.
 </li><li><strong>Edit jBC in VS Code</strong> with the <a href="https://marketplace.visualstudio.com/items?itemName=alexander-demin.jbc-vscode">jBC extension</a>. It highlights jBC programs (.b) and T24 test cases (.tut). <a href="https://github.com/jbc-lang/jbc-vscode">Source code</a>.
 </li><li><strong>Compile jBC natively</strong> with <a href="https://pypi.org/project/jbcc/">jbcc</a>, an MIT-licensed jBC-to-C compiler tested against the T24 R07, R10, R13 and R19 source corpora.
@@ -974,6 +994,501 @@ break-inside: avoid;
 </li><li>Source code editor - JED (also capable of editing data files).
 </li><li>Debugger.
 </li></ul>
+<h1 id="chapter-jbc_by_example" class="group">jBC by example</h1>
+<h1 id="chapter-first_jbc_programs">First jBC programs</h1>
+<p>Learn jBC by running short programs and changing the inputs. Use the Run
+ button to open a program in the playground. You can also save a program
+ as <code>example.b</code> and run <code>uvx jbcc --run example.b</code>
+ with uv and a C compiler installed.
+</p>
+<h2>Print a greeting</h2>
+<p><a href="#chapter-crt">CRT</a> prints to the terminal and adds a newline. Text in single quotes
+ is a string literal.
+</p>
+<pre><span>    <span class="c-1com">CRT</span> <span class="c-4str">'Hello from jBC!'</span>
+</span></pre>
+<p>Expected output is <samp>Hello from jBC!</samp>. Change the greeting and run it again.
+</p>
+<h2>Calculate a total</h2>
+<p>Variables need no type declaration. Assign a value with <code>=</code> before
+ reading it. Arithmetic can use a numeric string such as <code>'3'</code>.
+ The <code>:</code> operator joins text and values for display.
+</p>
+<pre><span>    quantity = <span class="c-4str">'3'</span>
+</span><span>    unit_price = <span class="c-2num">12</span>
+</span><span>    total = quantity * unit_price
+</span><span>    <span class="c-1com">CRT</span> <span class="c-4str">'Total: '</span> : total
+</span></pre>
+<p>Expected output is <samp>Total: 36</samp>. See <a href="#chapter-numeric_variables">Numeric variables</a>
+ and <a href="#chapter-string_variables">String variables</a>.
+</p>
+<h2>Make a decision</h2>
+<p><a href="#chapter-if_statement">IF</a> chooses a branch based on a condition. Here <code>GE</code>
+ means greater than or equal to. Try changing the score to 59.
+</p>
+<pre><span>    score = <span class="c-2num">72</span>
+</span><span>    <span class="c-1com">IF</span> score <span class="c-1com">GE</span> <span class="c-2num">60</span> <span class="c-1com">THEN</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Pass'</span>
+</span><span>    <span class="c-1com">END</span> <span class="c-1com">ELSE</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Try again'</span>
+</span><span>    <span class="c-1com">END</span>
+</span></pre>
+<p>Expected output is <samp>Pass</samp>.
+</p>
+<h2>Choose between several cases</h2>
+<p><a href="#chapter-case">BEGIN CASE</a> checks each CASE in order and runs the first one that
+ matches. <code>CASE 1</code> is always true, so place it last as the fallback.
+</p>
+<pre><span>    status_code = <span class="c-4str">'S'</span>
+</span><span>    <span class="c-1com">BEGIN</span> <span class="c-1com">CASE</span>
+</span><span>      <span class="c-1com">CASE</span> status_code <span class="c-1com">EQ</span> <span class="c-4str">'P'</span>
+</span><span>        <span class="c-1com">CRT</span> <span class="c-4str">'Pending'</span>
+</span><span>      <span class="c-1com">CASE</span> status_code <span class="c-1com">EQ</span> <span class="c-4str">'S'</span>
+</span><span>        <span class="c-1com">CRT</span> <span class="c-4str">'Shipped'</span>
+</span><span>      <span class="c-1com">CASE</span> <span class="c-2num">1</span>
+</span><span>        <span class="c-1com">CRT</span> <span class="c-4str">'Unknown status'</span>
+</span><span>    <span class="c-1com">END</span> <span class="c-1com">CASE</span>
+</span></pre>
+<p>Expected output is <samp>Shipped</samp>.
+</p>
+<h1 id="chapter-loops_and_strings">Loops and strings</h1>
+<p>Repeat work with counted and conditional loops, then extract pieces of text.
+</p>
+<h2>Add up a range</h2>
+<p><a href="#chapter-for">FOR</a> advances the counter by one each time and includes the upper
+ bound. Initialise the running total to zero before the first iteration.
+</p>
+<pre><span>    total = <span class="c-2num">0</span>
+</span><span>    <span class="c-1com">FOR</span> i = <span class="c-2num">1</span> <span class="c-1com">TO</span> <span class="c-2num">5</span>
+</span><span>      total += i
+</span><span>    <span class="c-1com">NEXT</span>
+</span><span>    <span class="c-1com">CRT</span> total
+</span></pre>
+<p>Expected output is <samp>15</samp>.
+</p>
+<h2>Repeat while a condition holds</h2>
+<p><a href="#chapter-loop">LOOP</a> can stop when a condition is met. With WHILE at the top,
+ jBC checks the condition before running the body. This example counts
+ how many doublings take 3 past 20.
+</p>
+<pre><span>    amount = <span class="c-2num">3</span>
+</span><span>    steps = <span class="c-2num">0</span>
+</span><span>    <span class="c-1com">LOOP</span> <span class="c-1com">WHILE</span> amount <span class="c-1com">LE</span> <span class="c-2num">20</span> <span class="c-1com">DO</span>
+</span><span>      amount *= <span class="c-2num">2</span>
+</span><span>      steps += <span class="c-2num">1</span>
+</span><span>    <span class="c-1com">REPEAT</span>
+</span><span>    <span class="c-1com">CRT</span> <span class="c-4str">'Steps: '</span> : steps : <span class="c-4str">', amount: '</span> : amount
+</span></pre>
+<p>Expected output is <samp>Steps: 3, amount: 24</samp>.
+</p>
+<h2>Extract part of a string</h2>
+<p>Use <code>text[start, length]</code> to take a
+ <a href="#chapter-string_variables">substring</a>. Positions start at 1, so the digits
+ in this code start at position 4.
+</p>
+<pre><span>    order_code = <span class="c-4str">'ORD4821'</span>
+</span><span>    order_number = order_code[<span class="c-2num">4</span>, <span class="c-2num">4</span>]
+</span><span>    <span class="c-1com">CRT</span> order_number
+</span></pre>
+<p>Expected output is <samp>4821</samp>.
+</p>
+<h2>Split and count delimited text</h2>
+<p><a href="#chapter-field">FIELD</a> extracts one part by position. <a href="#chapter-dcount">DCOUNT</a> counts the
+ parts, so a single item without any delimiter counts as one.
+</p>
+<pre><span>    colours = <span class="c-4str">'red|green|blue'</span>
+</span><span>    second_colour = <span class="c-0fun">FIELD</span>(colours, <span class="c-4str">'|'</span>, <span class="c-2num">2</span>)
+</span><span>    colour_count = <span class="c-0fun">DCOUNT</span>(colours, <span class="c-4str">'|'</span>)
+</span><span>    <span class="c-1com">CRT</span> second_colour : <span class="c-4str">' of '</span> : colour_count
+</span></pre>
+<p>Expected output is <samp>green of 3</samp>.
+</p>
+<h1 id="chapter-multivalue_records_and_arrays">MultiValue records and arrays</h1>
+<p>Build a record with multiple values in its fields, search those values,
+ and work with dimensioned arrays and select lists.
+</p>
+<h2>Build a record with named fields</h2>
+<p>A <a href="#chapter-dynamic_arrays">dynamic array</a> is a string whose fields are separated
+ by field marks (<code>@FM</code>). Angle brackets address fields starting
+ at 1. <a href="#chapter-equate">EQUATE</a> gives the field positions meaningful names.
+</p>
+<pre><span>    <span class="c-1com">EQUATE</span> name_field <span class="c-1com">TO</span> <span class="c-2num">1</span>
+</span><span>    <span class="c-1com">EQUATE</span> city_field <span class="c-1com">TO</span> <span class="c-2num">2</span>
+</span><span>    contact = <span class="c-4str">'Mira Patel'</span> : <span class="c-3typ">@FM</span> : <span class="c-4str">'Leeds'</span>
+</span><span>    contact&lt;city_field&gt = <span class="c-4str">'York'</span>
+</span><span>    <span class="c-1com">CRT</span> contact&lt;name_field&gt : <span class="c-4str">' lives in '</span> : contact&lt;city_field&gt
+</span></pre>
+<p>Expected output is <samp>Mira Patel lives in York</samp>.
+</p>
+<h2>Store several values in one field</h2>
+<p>A field can contain values separated by <code>@VM</code>. A value can
+ contain subvalues separated by <code>@SM</code>. The coordinates in
+ <code>contact&lt;2, 2, 1&gt;</code> select field 2, value 2, subvalue 1.
+</p>
+<pre><span>    contact = <span class="c-4str">'Mira Patel'</span>
+</span><span>    contact&lt;<span class="c-2num">2</span>, <span class="c-2num">1</span>&gt = <span class="c-4str">'home'</span> : <span class="c-3typ">@SM</span> : <span class="c-4str">'0113 555 0101'</span>
+</span><span>    contact&lt;<span class="c-2num">2</span>, <span class="c-2num">2</span>&gt = <span class="c-4str">'work'</span> : <span class="c-3typ">@SM</span> : <span class="c-4str">'01904 555 0102'</span>
+</span><span>    <span class="c-1com">CRT</span> contact&lt;<span class="c-2num">2</span>, <span class="c-2num">2</span>, <span class="c-2num">1</span>&gt : <span class="c-4str">': '</span> : contact&lt;<span class="c-2num">2</span>, <span class="c-2num">2</span>, <span class="c-2num">2</span>&gt
+</span></pre>
+<p>Expected output is <samp>work: 01904 555 0102</samp>.
+ See <a href="#chapter-@am_@fm_@vm_@sm_@tm">Field, value and subvalue marks</a>.
+</p>
+<h2>Find or add a value</h2>
+<p><a href="#chapter-locate">LOCATE</a> returns the position when it finds a match. In prime
+ emulation, used by T24 and jbcc by default, <code>product&lt;2, 1&gt;</code>
+ starts the search at value 1 of field 2. An index of -1 in an assignment
+ appends at that level. Change the tag to <code>blue</code> to try the
+ found branch.
+</p>
+<pre><span>    product = <span class="c-4str">'Notebook'</span> : <span class="c-3typ">@FM</span> : <span class="c-4str">'blue'</span> : <span class="c-3typ">@VM</span> : <span class="c-4str">'ruled'</span>
+</span><span>    tag = <span class="c-4str">'linen'</span>
+</span><span>    <span class="c-1com">LOCATE</span> tag <span class="c-1com">IN</span> product&lt;<span class="c-2num">2</span>, <span class="c-2num">1</span>&gt <span class="c-1com">SETTING</span> position <span class="c-1com">THEN</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Already at position '</span> : position
+</span><span>    <span class="c-1com">END</span> <span class="c-1com">ELSE</span>
+</span><span>      product&lt;<span class="c-2num">2</span>, <span class="c-2num">-1</span>&gt = tag
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Added '</span> : product&lt;<span class="c-2num">2</span>, <span class="c-2num">3</span>&gt
+</span><span>    <span class="c-1com">END</span>
+</span></pre>
+<p>Expected output is <samp>Added linen</samp>.
+</p>
+<h2>Use a fixed-size array</h2>
+<p><a href="#chapter-dimensioned_arrays">Dimensioned arrays</a> use parentheses. DIM declares
+ the size and <a href="#chapter-mat">MAT</a> fills every element with an initial value.
+ This example records two sales in one of three counters.
+</p>
+<pre><span>    <span class="c-1com">DIM</span> sales(<span class="c-2num">3</span>)
+</span><span>    <span class="c-1com">MAT</span> sales = <span class="c-2num">0</span>
+</span><span>    sales(<span class="c-2num">2</span>) = <span class="c-2num">4</span>
+</span><span>    sales(<span class="c-2num">2</span>) += <span class="c-2num">3</span>
+</span><span>    <span class="c-1com">CRT</span> sales(<span class="c-2num">2</span>)
+</span></pre>
+<p>Expected output is <samp>7</samp>.
+</p>
+<h2>Walk a select list</h2>
+<p><a href="#chapter-select">SELECT</a> turns the fields of a dynamic array into a select list.
+ With an open file handle as its input, it selects the file's record keys.
+ <a href="#chapter-readnext">READNEXT</a> returns true while it can fetch another key, which
+ makes it a convenient loop condition.
+</p>
+<pre><span>    keys = <span class="c-4str">'C001'</span> : <span class="c-3typ">@FM</span> : <span class="c-4str">'C002'</span>
+</span><span>    <span class="c-1com">SELECT</span> keys <span class="c-1com">TO</span> pending_keys
+</span><span>    <span class="c-1com">LOOP</span> <span class="c-1com">WHILE</span> <span class="c-1com">READNEXT</span> key <span class="c-1com">FROM</span> pending_keys <span class="c-1com">DO</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Next key: '</span> : key
+</span><span>    <span class="c-1com">REPEAT</span>
+</span></pre>
+<p>Expected output is <samp>Next key: C001</samp> followed by
+ <samp>Next key: C002</samp> on the next line.
+</p>
+<h1 id="chapter-routines_conversions_and_files">Routines, conversions and files</h1>
+<p>Reuse a routine, check an identifier, convert dates, and read a keyed record.
+</p>
+<h2>Call a local routine</h2>
+<p><a href="#chapter-gosub">GOSUB</a> jumps to a label in the same program. The routine shares
+ the program's variables. <a href="#chapter-return">RETURN</a> resumes execution after GOSUB.
+ <a href="#chapter-stop">STOP</a> ends the main program before it can fall through into the routine.
+</p>
+<pre><span>    first_name = <span class="c-4str">'Mira'</span>
+</span><span>    last_name = <span class="c-4str">'Patel'</span>
+</span><span>    <span class="c-1com">GOSUB</span> make_label
+</span><span>    <span class="c-1com">CRT</span> label_text
+</span><span>    <span class="c-1com">STOP</span>
+</span><span>    make_label:
+</span><span>      label_text = last_name : <span class="c-4str">', '</span> : first_name
+</span><span>      <span class="c-1com">RETURN</span>
+</span></pre>
+<p>Expected output is <samp>Patel, Mira</samp>.
+</p>
+<h2>Call a routine in another file</h2>
+<p><a href="#chapter-call">CALL</a> invokes a named <a href="#chapter-subroutine">SUBROUTINE</a>. When you pass a
+ variable, the routine can assign a result back to it. Save this program as
+ <code>main.b</code>.
+</p>
+<pre><span>    quantity = <span class="c-2num">3</span>
+</span><span>    unit_price = <span class="c-2num">12</span>
+</span><span>    total = <span class="c-2num">0</span>
+</span><span>    <span class="c-1com">CALL</span> calculate_total(quantity, unit_price, total)
+</span><span>    <span class="c-1com">CRT</span> total
+</span></pre>
+<p>Save the routine as <code>calculate_total.b</code>.
+</p>
+<pre><span>    <span class="c-1com">SUBROUTINE</span> calculate_total(quantity, unit_price, total)
+</span><span>      total = quantity * unit_price
+</span><span>      <span class="c-1com">RETURN</span>
+</span><span>    <span class="c-1com">END</span>
+</span></pre>
+<p>Run <code>uvx jbcc --run main.b calculate_total.b</code> from the directory
+ with both files. Expected output is <samp>36</samp>.
+</p>
+<h2>Check the shape of an identifier</h2>
+<p><a href="#chapter-matches">MATCHES</a> checks the whole string against a jBC pattern.
+ <code>2A4N</code> means two letters followed by four digits. Try adding
+ an extra digit to see the other branch.
+</p>
+<pre><span>    item_id = <span class="c-4str">'AB1234'</span>
+</span><span>    <span class="c-1com">IF</span> item_id <span class="c-1com">MATCHES</span> <span class="c-4str">'2A4N'</span> <span class="c-1com">THEN</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Valid identifier'</span>
+</span><span>    <span class="c-1com">END</span> <span class="c-1com">ELSE</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Invalid identifier'</span>
+</span><span>    <span class="c-1com">END</span>
+</span></pre>
+<p>Expected output is <samp>Valid identifier</samp>.
+</p>
+<h2>Work with dates</h2>
+<p><a href="#chapter-iconv">ICONV</a> turns a written date into an internal day number. Add one
+ to move to the next day, then use <a href="#chapter-oconv">OCONV</a> to display it. This
+ example advances to leap day.
+</p>
+<pre><span>    day = <span class="c-0fun">ICONV</span>(<span class="c-4str">'20240228'</span>, <span class="c-4str">'D'</span>)
+</span><span>    next_day = day + <span class="c-2num">1</span>
+</span><span>    <span class="c-1com">CRT</span> <span class="c-0fun">OCONV</span>(next_day, <span class="c-4str">'D'</span>)
+</span></pre>
+<p>Expected output is <samp>29 FEB 2024</samp> with English month names.
+</p>
+<h2>Write and read a record by key</h2>
+<p><a href="#chapter-open">OPEN</a> gives you a file handle. <a href="#chapter-write">WRITE</a> stores a dynamic array
+ under a record key and <a href="#chapter-read">READ</a> retrieves it. <a href="#chapter-abort">ABORT</a> reports
+ error 201 if the file cannot be opened. The READ statement's ELSE branch
+ handles a failed read.
+</p>
+<pre><span>    <span class="c-1com">OPEN</span> <span class="c-4str">'EXAMPLE.CONTACTS'</span> <span class="c-1com">TO</span> contacts <span class="c-1com">ELSE</span> <span class="c-1com">ABORT</span> <span class="c-2num">201</span>, <span class="c-4str">'EXAMPLE.CONTACTS'</span>
+</span><span>    contact = <span class="c-4str">'Mira Patel'</span> : <span class="c-3typ">@FM</span> : <span class="c-4str">'York'</span>
+</span><span>    <span class="c-1com">WRITE</span> contact <span class="c-1com">ON</span> contacts, <span class="c-4str">'C001'</span> <span class="c-1com">ON</span> <span class="c-1com">ERROR</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Could not write C001'</span>
+</span><span>      <span class="c-1com">STOP</span>
+</span><span>    <span class="c-1com">END</span>
+</span><span>    <span class="c-1com">READ</span> saved_contact <span class="c-1com">FROM</span> contacts, <span class="c-4str">'C001'</span> <span class="c-1com">THEN</span>
+</span><span>      <span class="c-1com">CRT</span> saved_contact&lt;<span class="c-2num">1</span>&gt : <span class="c-4str">' lives in '</span> : saved_contact&lt;<span class="c-2num">2</span>&gt
+</span><span>    <span class="c-1com">END</span> <span class="c-1com">ELSE</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'Could not read C001'</span>
+</span><span>    <span class="c-1com">END</span>
+</span></pre>
+<p>Save the program as <code>contacts.b</code> and run
+ <code>uvx jbcc --memory-file EXAMPLE.CONTACTS --run contacts.b</code>.
+ jbcc starts with an empty in-memory file for this run. Expected output
+ is <samp>Mira Patel lives in York</samp>.
+</p>
+<h1 id="chapter-complete_programs">Complete programs</h1>
+<p>These programs put loops, strings, arrays and routines to work.
+ Use Run to open one in the playground, or download its source and run it
+ with jbcc using a command such as <code>uvx jbcc --run fizzbuzz.b</code>.
+ The sources come from the <a href="https://github.com/jbc-lang/jbcc/tree/5b2e81d47eaa5f3b85e919883c61d5d247885c4d/tests/programs">jbcc program fixtures</a>
+ and are distributed under the <a href="/examples/LICENSE.txt">MIT License</a>.
+</p>
+<h2>FizzBuzz</h2>
+<p><a href="#chapter-mod">MOD</a> tests divisibility while the loop counts from 1 to 100.
+ The <code>:=</code> operator appends each matching word, so 15 prints
+ <samp>FizzBuzz</samp> and 16 prints <samp>16</samp>.
+ <a href="/examples/fizzbuzz.b">Download fizzbuzz.b</a>.
+</p>
+<pre><span>    <span class="c-1com">EQUATE</span> limit <span class="c-1com">TO</span> <span class="c-2num">100</span>
+</span><span>    
+</span><span>    <span class="c-1com">FOR</span> number = <span class="c-2num">1</span> <span class="c-1com">TO</span> limit
+</span><span>      text = <span class="c-4str">''</span>
+</span><span>      <span class="c-1com">IF</span> <span class="c-0fun">MOD</span>(number, <span class="c-2num">3</span>) <span class="c-1com">EQ</span> <span class="c-2num">0</span> <span class="c-1com">THEN</span> text := <span class="c-4str">'Fizz'</span>
+</span><span>      <span class="c-1com">IF</span> <span class="c-0fun">MOD</span>(number, <span class="c-2num">5</span>) <span class="c-1com">EQ</span> <span class="c-2num">0</span> <span class="c-1com">THEN</span> text := <span class="c-4str">'Buzz'</span>
+</span><span>      <span class="c-1com">IF</span> text <span class="c-1com">EQ</span> <span class="c-4str">''</span> <span class="c-1com">THEN</span> text = number
+</span><span>      <span class="c-1com">CRT</span> text
+</span><span>    <span class="c-1com">NEXT</span> number
+</span></pre>
+<h2>Factorial</h2>
+<p>Start with a product of 1 and use <a href="#chapter-for">FOR</a> to multiply it by each
+ integer from 2 through 20. The program prints <samp>2432902008176640000</samp>.
+ Try setting <code>number</code> to 5 to get <samp>120</samp>.
+ <a href="/examples/factorial.b">Download factorial.b</a>.
+</p>
+<pre><span>    number = <span class="c-2num">20</span>
+</span><span>    factorial = <span class="c-2num">1</span>
+</span><span>    
+</span><span>    <span class="c-1com">FOR</span> factor = <span class="c-2num">2</span> <span class="c-1com">TO</span> number
+</span><span>      factorial *= factor
+</span><span>    <span class="c-1com">NEXT</span> factor
+</span><span>    
+</span><span>    <span class="c-1com">CRT</span> factorial
+</span></pre>
+<h2>Quine</h2>
+<p>A quine prints its own source. This one stores its printing expression
+ in <code>Q</code> and uses <a href="#chapter-char">CHAR</a> to print the punctuation around
+ that string. The output is the complete line below, including the final
+ newline. <a href="/examples/quine.b">Download quine.b</a>.
+</p>
+<pre><span>    Q="CRT <span class="c-0fun">CHAR</span>(<span class="c-2num">81</span>):CHAR(<span class="c-2num">61</span>):CHAR(<span class="c-2num">34</span>):Q:CHAR(<span class="c-2num">34</span>):CHAR(<span class="c-2num">59</span>):Q";CRT <span class="c-0fun">CHAR</span>(<span class="c-2num">81</span>):CHAR(<span class="c-2num">61</span>):CHAR(<span class="c-2num">34</span>):Q:CHAR(<span class="c-2num">34</span>):CHAR(<span class="c-2num">59</span>):Q
+</span></pre>
+<h2>Maze</h2>
+<p>The program carves a passage to an unvisited neighbour and backtracks
+ when it reaches a dead end. A <a href="#chapter-dynamic_arrays">dynamic array</a> holds the
+ path, and <a href="#chapter-gosub">GOSUB</a> calls routines to choose a neighbour and open a
+ wall. The default maze is 12 by 8 cells. To set the width, height and
+ seed, <a href="/examples/maze.b">download maze.b</a> and run
+ <code>uvx jbcc --run maze.b -- 30 15 7</code>. The same seed and dimensions
+ give the same maze.
+</p>
+<pre><span>    <span class="c-1com">EQUATE</span> modulus <span class="c-1com">TO</span> <span class="c-2num">2147483647</span>
+</span><span>    <span class="c-1com">EQUATE</span> multiplier <span class="c-1com">TO</span> <span class="c-2num">16807</span>
+</span><span>    
+</span><span>    width = <span class="c-0fun">SENTENCE</span>(<span class="c-2num">1</span>)
+</span><span>    height = <span class="c-0fun">SENTENCE</span>(<span class="c-2num">2</span>)
+</span><span>    seed = <span class="c-0fun">SENTENCE</span>(<span class="c-2num">3</span>)
+</span><span>    <span class="c-1com">IF</span> width <span class="c-1com">EQ</span> <span class="c-4str">''</span> <span class="c-1com">THEN</span> width = <span class="c-2num">12</span>
+</span><span>    <span class="c-1com">IF</span> height <span class="c-1com">EQ</span> <span class="c-4str">''</span> <span class="c-1com">THEN</span> height = <span class="c-2num">8</span>
+</span><span>    <span class="c-1com">IF</span> seed <span class="c-1com">EQ</span> <span class="c-4str">''</span> <span class="c-1com">THEN</span> seed = <span class="c-2num">1</span>
+</span><span>    <span class="c-1com">IF</span> <span class="c-0fun">NOT</span>(NUM(width) <span class="c-1com">AND</span> <span class="c-0fun">NUM</span>(height) <span class="c-1com">AND</span> <span class="c-0fun">NUM</span>(seed)) <span class="c-1com">OR</span> width <span class="c-1com">LT</span> <span class="c-2num">1</span> <span class="c-1com">OR</span> height <span class="c-1com">LT</span> <span class="c-2num">1</span> <span class="c-1com">THEN</span>
+</span><span>      <span class="c-1com">CRT</span> <span class="c-4str">'usage: maze [width [height [seed]]]'</span>
+</span><span>      <span class="c-0fun">EXIT</span>(<span class="c-2num">1</span>)
+</span><span>    <span class="c-1com">END</span>
+</span><span>    seed = <span class="c-0fun">MOD</span>(seed, modulus)
+</span><span>    <span class="c-1com">IF</span> seed <span class="c-1com">LE</span> <span class="c-2num">0</span> <span class="c-1com">THEN</span> seed += modulus - <span class="c-2num">1</span>
+</span><span>    
+</span><span>    lines = <span class="c-2num">2</span> * height + <span class="c-2num">1</span>
+</span><span>    <span class="c-1com">DIM</span> grid(lines)
+</span><span>    <span class="c-1com">FOR</span> y = <span class="c-2num">1</span> <span class="c-1com">TO</span> lines <span class="c-1com">STEP</span> <span class="c-2num">2</span>
+</span><span>      grid(y) = <span class="c-0fun">STR</span>(<span class="c-4str">'+--'</span>, width) : <span class="c-4str">'+'</span>
+</span><span>    <span class="c-1com">NEXT</span>
+</span><span>    <span class="c-1com">FOR</span> y = <span class="c-2num">2</span> <span class="c-1com">TO</span> lines <span class="c-1com">STEP</span> <span class="c-2num">2</span>
+</span><span>      grid(y) = <span class="c-0fun">STR</span>(<span class="c-4str">'|  '</span>, width) : <span class="c-4str">'|'</span>
+</span><span>    <span class="c-1com">NEXT</span>
+</span><span>    
+</span><span>    <span class="c-1com">DIM</span> visited(width, height)
+</span><span>    <span class="c-1com">MAT</span> visited = <span class="c-2num">0</span>
+</span><span>    
+</span><span>    path = <span class="c-4str">'1*1'</span>
+</span><span>    depth = <span class="c-2num">1</span>
+</span><span>    visited(<span class="c-2num">1</span>, <span class="c-2num">1</span>) = <span class="c-2num">1</span>
+</span><span>    
+</span><span>    <span class="c-1com">LOOP</span> <span class="c-1com">WHILE</span> depth <span class="c-1com">GT</span> <span class="c-2num">0</span>
+</span><span>      x = <span class="c-0fun">FIELD</span>(path&lt;depth&gt, <span class="c-4str">'*'</span>, <span class="c-2num">1</span>)
+</span><span>      y = <span class="c-0fun">FIELD</span>(path&lt;depth&gt, <span class="c-4str">'*'</span>, <span class="c-2num">2</span>)
+</span><span>      <span class="c-1com">GOSUB</span> unvisited_neighbours
+</span><span>      <span class="c-1com">IF</span> neighbours <span class="c-1com">EQ</span> <span class="c-4str">''</span> <span class="c-1com">THEN</span>
+</span><span>        <span class="c-1com">DEL</span> path&lt;depth&gt
+</span><span>        depth--
+</span><span>      <span class="c-1com">END</span> <span class="c-1com">ELSE</span>
+</span><span>        choices = <span class="c-0fun">DCOUNT</span>(neighbours, <span class="c-3typ">@FM</span>)
+</span><span>        <span class="c-1com">GOSUB</span> next_random
+</span><span>        pick = neighbours&lt;MOD(seed, choices) + <span class="c-2num">1</span>&gt
+</span><span>        next_x = <span class="c-0fun">FIELD</span>(pick, <span class="c-4str">'*'</span>, <span class="c-2num">1</span>)
+</span><span>        next_y = <span class="c-0fun">FIELD</span>(pick, <span class="c-4str">'*'</span>, <span class="c-2num">2</span>)
+</span><span>        <span class="c-1com">GOSUB</span> knock_down_wall
+</span><span>        visited(next_x, next_y) = <span class="c-2num">1</span>
+</span><span>        depth++
+</span><span>        path&lt;depth&gt = next_x : <span class="c-4str">'*'</span> : next_y
+</span><span>      <span class="c-1com">END</span>
+</span><span>    <span class="c-1com">REPEAT</span>
+</span><span>    
+</span><span>    grid(<span class="c-2num">1</span>)[<span class="c-2num">2</span>, <span class="c-2num">2</span>] = <span class="c-4str">'  '</span>
+</span><span>    grid(lines)[<span class="c-2num">3</span> * width - <span class="c-2num">1</span>, <span class="c-2num">2</span>] = <span class="c-4str">'  '</span>
+</span><span>    <span class="c-1com">FOR</span> y = <span class="c-2num">1</span> <span class="c-1com">TO</span> lines
+</span><span>      <span class="c-1com">CRT</span> grid(y)
+</span><span>    <span class="c-1com">NEXT</span>
+</span><span>    <span class="c-1com">STOP</span>
+</span><span>    
+</span><span>    unvisited_neighbours:
+</span><span>      neighbours = <span class="c-4str">''</span>
+</span><span>      <span class="c-1com">IF</span> y <span class="c-1com">GT</span> <span class="c-2num">1</span> <span class="c-1com">THEN</span>
+</span><span>        <span class="c-1com">IF</span> <span class="c-0fun">NOT</span>(visited(x, y - <span class="c-2num">1</span>)) <span class="c-1com">THEN</span> neighbours&lt;<span class="c-2num">-1</span>&gt = x : <span class="c-4str">'*'</span> : y - <span class="c-2num">1</span>
+</span><span>      <span class="c-1com">END</span>
+</span><span>      <span class="c-1com">IF</span> x <span class="c-1com">LT</span> width <span class="c-1com">THEN</span>
+</span><span>        <span class="c-1com">IF</span> <span class="c-0fun">NOT</span>(visited(x + <span class="c-2num">1</span>, y)) <span class="c-1com">THEN</span> neighbours&lt;<span class="c-2num">-1</span>&gt = x + <span class="c-2num">1</span> : <span class="c-4str">'*'</span> : y
+</span><span>      <span class="c-1com">END</span>
+</span><span>      <span class="c-1com">IF</span> y <span class="c-1com">LT</span> height <span class="c-1com">THEN</span>
+</span><span>        <span class="c-1com">IF</span> <span class="c-0fun">NOT</span>(visited(x, y + <span class="c-2num">1</span>)) <span class="c-1com">THEN</span> neighbours&lt;<span class="c-2num">-1</span>&gt = x : <span class="c-4str">'*'</span> : y + <span class="c-2num">1</span>
+</span><span>      <span class="c-1com">END</span>
+</span><span>      <span class="c-1com">IF</span> x <span class="c-1com">GT</span> <span class="c-2num">1</span> <span class="c-1com">THEN</span>
+</span><span>        <span class="c-1com">IF</span> <span class="c-0fun">NOT</span>(visited(x - <span class="c-2num">1</span>, y)) <span class="c-1com">THEN</span> neighbours&lt;<span class="c-2num">-1</span>&gt = x - <span class="c-2num">1</span> : <span class="c-4str">'*'</span> : y
+</span><span>      <span class="c-1com">END</span>
+</span><span>      <span class="c-1com">RETURN</span>
+</span><span>    
+</span><span>    knock_down_wall:
+</span><span>      <span class="c-1com">BEGIN</span> <span class="c-1com">CASE</span>
+</span><span>        <span class="c-1com">CASE</span> next_x <span class="c-1com">GT</span> x
+</span><span>          grid(<span class="c-2num">2</span> * y)[<span class="c-2num">3</span> * x + <span class="c-2num">1</span>, <span class="c-2num">1</span>] = <span class="c-4str">' '</span>
+</span><span>        <span class="c-1com">CASE</span> next_x <span class="c-1com">LT</span> x
+</span><span>          grid(<span class="c-2num">2</span> * y)[<span class="c-2num">3</span> * next_x + <span class="c-2num">1</span>, <span class="c-2num">1</span>] = <span class="c-4str">' '</span>
+</span><span>        <span class="c-1com">CASE</span> next_y <span class="c-1com">GT</span> y
+</span><span>          grid(<span class="c-2num">2</span> * y + <span class="c-2num">1</span>)[<span class="c-2num">3</span> * x - <span class="c-2num">1</span>, <span class="c-2num">2</span>] = <span class="c-4str">'  '</span>
+</span><span>        <span class="c-1com">CASE</span> next_y <span class="c-1com">LT</span> y
+</span><span>          grid(<span class="c-2num">2</span> * next_y + <span class="c-2num">1</span>)[<span class="c-2num">3</span> * x - <span class="c-2num">1</span>, <span class="c-2num">2</span>] = <span class="c-4str">'  '</span>
+</span><span>      <span class="c-1com">END</span> <span class="c-1com">CASE</span>
+</span><span>      <span class="c-1com">RETURN</span>
+</span><span>    
+</span><span>    next_random:
+</span><span>      seed = <span class="c-0fun">MOD</span>(seed * multiplier, modulus)
+</span><span>      <span class="c-1com">RETURN</span>
+</span></pre>
+<h2>Sieve of Eratosthenes</h2>
+<p>A <a href="#chapter-dimensioned_arrays">dimensioned array</a> records which numbers are
+ composite. For each prime, an inner loop marks its multiples from its
+ square onward. <a href="#chapter-fmt">FMT</a> aligns the primes in columns, and the last
+ line reports <samp>46 primes up to 200</samp>.
+ <a href="/examples/sieve.b">Download sieve.b</a>.
+</p>
+<pre><span>    <span class="c-1com">EQUATE</span> limit <span class="c-1com">TO</span> <span class="c-2num">200</span>
+</span><span>    <span class="c-1com">EQUATE</span> per_row <span class="c-1com">TO</span> <span class="c-2num">10</span>
+</span><span>    
+</span><span>    <span class="c-1com">DIM</span> composite(limit)
+</span><span>    <span class="c-1com">MAT</span> composite = <span class="c-2num">0</span>
+</span><span>    
+</span><span>    <span class="c-5com">* Cross out the multiples of each prime, starting from its square.</span>
+</span><span>    <span class="c-1com">FOR</span> candidate = <span class="c-2num">2</span> <span class="c-1com">TO</span> limit
+</span><span>      <span class="c-1com">IF</span> <span class="c-0fun">NOT</span>(composite(candidate)) <span class="c-1com">THEN</span>
+</span><span>        <span class="c-1com">FOR</span> multiple = candidate * candidate <span class="c-1com">TO</span> limit <span class="c-1com">STEP</span> candidate
+</span><span>          composite(multiple) = <span class="c-2num">1</span>
+</span><span>        <span class="c-1com">NEXT</span> multiple
+</span><span>      <span class="c-1com">END</span>
+</span><span>    <span class="c-1com">NEXT</span> candidate
+</span><span>    
+</span><span>    primes = <span class="c-2num">0</span>
+</span><span>    row = <span class="c-4str">''</span>
+</span><span>    <span class="c-1com">FOR</span> candidate = <span class="c-2num">2</span> <span class="c-1com">TO</span> limit
+</span><span>      <span class="c-1com">IF</span> <span class="c-0fun">NOT</span>(composite(candidate)) <span class="c-1com">THEN</span>
+</span><span>        primes += <span class="c-2num">1</span>
+</span><span>        row := <span class="c-0fun">FMT</span>(candidate, <span class="c-4str">'5R'</span>)
+</span><span>        <span class="c-1com">IF</span> <span class="c-0fun">MOD</span>(primes, per_row) <span class="c-1com">EQ</span> <span class="c-2num">0</span> <span class="c-1com">THEN</span>
+</span><span>          <span class="c-1com">CRT</span> row
+</span><span>          row = <span class="c-4str">''</span>
+</span><span>        <span class="c-1com">END</span>
+</span><span>      <span class="c-1com">END</span>
+</span><span>    <span class="c-1com">NEXT</span> candidate
+</span><span>    <span class="c-1com">IF</span> row <span class="c-1com">NE</span> <span class="c-4str">''</span> <span class="c-1com">THEN</span> <span class="c-1com">CRT</span> row
+</span><span>    
+</span><span>    <span class="c-1com">CRT</span> primes:<span class="c-4str">' primes up to '</span>:limit
+</span></pre>
+<h2>Rule 110</h2>
+<p>This cellular automaton starts with one live cell in a row of 63. Each
+ cell's next state depends on its current state and its two neighbours.
+ The three states form a number from 0 to 7, which selects a character
+ from the rule string. A second array holds the new states until <a href="#chapter-mat">MAT</a>
+ copies them back together. The output shows 32 generations, with
+ <samp>#</samp> for live cells and <samp>.</samp> for dead cells.
+ <a href="/examples/rule110.b">Download rule110.b</a>.
+</p>
+<pre><span>    <span class="c-1com">EQUATE</span> width <span class="c-1com">TO</span> <span class="c-2num">63</span>
+</span><span>    <span class="c-1com">EQUATE</span> generations <span class="c-1com">TO</span> <span class="c-2num">32</span>
+</span><span>    
+</span><span>    <span class="c-5com">* The extra cell at each end stays dead.</span>
+</span><span>    <span class="c-1com">DIM</span> cells(width + <span class="c-2num">1</span>), next_cells(width + <span class="c-2num">1</span>)
+</span><span>    <span class="c-1com">MAT</span> cells = <span class="c-2num">0</span>
+</span><span>    <span class="c-1com">MAT</span> next_cells = <span class="c-2num">0</span>
+</span><span>    cells((width + <span class="c-2num">1</span>) / <span class="c-2num">2</span>) = <span class="c-2num">1</span>
+</span><span>    
+</span><span>    <span class="c-5com">* Rule <span class="c-2num">110</span> in binary, ordered from neighborhood <span class="c-2num">111</span> down to <span class="c-2num">000</span>.</span>
+</span><span>    rule = <span class="c-4str">'01101110'</span>
+</span><span>    
+</span><span>    <span class="c-1com">FOR</span> generation = <span class="c-2num">1</span> <span class="c-1com">TO</span> generations
+</span><span>      row = <span class="c-4str">''</span>
+</span><span>      <span class="c-1com">FOR</span> x = <span class="c-2num">1</span> <span class="c-1com">TO</span> width
+</span><span>        <span class="c-1com">IF</span> cells(x) <span class="c-1com">THEN</span>
+</span><span>          row := <span class="c-4str">'#'</span>
+</span><span>        <span class="c-1com">END</span> <span class="c-1com">ELSE</span>
+</span><span>          row := <span class="c-4str">'.'</span>
+</span><span>        <span class="c-1com">END</span>
+</span><span>    
+</span><span>        neighborhood = <span class="c-2num">4</span> * cells(x - <span class="c-2num">1</span>) + <span class="c-2num">2</span> * cells(x) + cells(x + <span class="c-2num">1</span>)
+</span><span>        next_cells(x) = rule[<span class="c-2num">8</span> - neighborhood, <span class="c-2num">1</span>]
+</span><span>      <span class="c-1com">NEXT</span> x
+</span><span>      <span class="c-1com">CRT</span> row
+</span><span>      <span class="c-1com">MAT</span> cells = <span class="c-1com">MAT</span> next_cells
+</span><span>    <span class="c-1com">NEXT</span> generation
+</span></pre>
 <h1 id="chapter-introduction_to_some_jbc_syntax_features" class="group">Introduction to some jBC syntax features</h1>
 <h1 id="chapter-note">Note</h1>
 <p>In examples presented here and below deleting and creation of temporary file
@@ -16582,7 +17097,7 @@ break-inside: avoid;
 </p>
 <p>Tuesday, 30 Sep 2014. Another example for <a href="#chapter-@">@</a> function.
 </p>
-<div id="timestamp">Last update: Mon, 30 Nov 2026 07:45 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=all%20chapters%20on%20one%20page%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fall.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20all%20chapters%20on%20one%20page&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fall.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/">Chapters</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
+<div id="timestamp">Last update: Tue, 01 Dec 2026 06:45 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=all%20chapters%20on%20one%20page%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fall.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20all%20chapters%20on%20one%20page&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fall.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/">Chapters</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
 </main>
 </body>
 </html>

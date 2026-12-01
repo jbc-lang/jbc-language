@@ -7,7 +7,7 @@
 > differently from TAFC.
 
 Every chapter below is a Markdown file. The whole guide in one file is at
-https://jbc-lang.org/llms-full.txt (576 KB). This is not a Temenos document.
+https://jbc-lang.org/llms-full.txt (593 KB). This is not a Temenos document.
 
 Agent skills for looking jBC up in this guide, and for writing jBC and
 running it with the jbcc compiler, are at
@@ -20,6 +20,14 @@ https://github.com/jbc-lang/jbc-skills.
 - [TAFC releases](https://jbc-lang.org/pages/tafc_releases.md): TAFC release number normally reflects T24 release for which it is intended to be used, e.g
 - [What is T24](https://jbc-lang.org/pages/what_is_t24.md): T24 is the core banking system developed by Temenos company
 - [jBC/jBASE features](https://jbc-lang.org/pages/jbc_jbase_features.md)
+
+## jBC by example
+
+- [First jBC programs](https://jbc-lang.org/pages/first_jbc_programs.md): Learn jBC by running short programs and changing the inputs
+- [Loops and strings](https://jbc-lang.org/pages/loops_and_strings.md): Repeat work with counted and conditional loops, then extract pieces of text
+- [MultiValue records and arrays](https://jbc-lang.org/pages/multivalue_records_and_arrays.md): Build a record with multiple values in its fields, search those values, and work with dimensioned arrays and select lists
+- [Routines, conversions and files](https://jbc-lang.org/pages/routines_conversions_and_files.md): Reuse a routine, check an identifier, convert dates, and read a keyed record
+- [Complete programs](https://jbc-lang.org/pages/complete_programs.md): These programs put loops, strings, arrays and routines to work
 
 ## Introduction to some jBC syntax features
 
