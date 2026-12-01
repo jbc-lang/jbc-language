@@ -14,6 +14,8 @@ The guide is one Markdown file,
 This repository holds that file and the generator that turns it into the
 website. Most of the text was written by
 [VladimirK2](https://github.com/VladimirK2).
+The beginner tutorial, [jBC by example](site/examples.md), uses the same
+chapter format and appears near the start of the site.
 
 This is not a Temenos document and is not endorsed by Temenos. Use it at your
 own risk.
@@ -33,6 +35,8 @@ jbc-lang.org.
 | `jBC_Programmers_Reference_Guide.markdown` | The guide. This is the file to edit. |
 | [`spec/`](spec/README.md) | jBC and preprocessor grammars, lexer keywords, and function declarations cross-checked against the guide. The site draws the grammars as [railroad diagrams](#grammar-diagrams). |
 | `build.py` | The site generator. |
+| `site/examples.md` | The source of the jBC by example chapters. |
+| `site/programs/` | Complete programs vendored from jbcc and their MIT license. A `{{program:name.b}}` line in `site/examples.md` includes the source in the chapter. |
 | `site/template.html` | The HTML shell of every page: sidebar and search box. |
 | `site/index.css` | The stylesheet. Its colours are custom properties at the top, with a second set for `prefers-color-scheme: dark`; `search.css` and `mobile.css` use them too. With `search.css`, `mobile.css` and `print.css` it is copied into a `<style>` in every page, in that order, without comments. |
 | `site/print.css` | Printing: only the chapter, in black on white, without the sidebar, search, pager or buttons. |
@@ -79,7 +83,8 @@ This writes the site to `_site/`:
 - `index.css`, `search.css`, `mobile.css` and `print.css`, still published for any page that links them, although the site's own pages carry the rules inline,
 - `sidebar.js` and `content.js`,
 - `site.webmanifest`,
-- `pages/`, one HTML file per chapter (411 at the moment),
+- `pages/`, one HTML file per chapter, including the jBC by example chapters,
+- `examples/`, downloadable source files and the license for the complete programs,
 - `all.html`, every chapter in one page (see below),
 - `search.json`, `search.js` and `search.css`, the full-text search (see below),
 - `mobile.js` and `mobile.css`, the layout for narrow screens (see below),
@@ -112,9 +117,9 @@ it is outside the compared text, so it never changes a page's date.
 just dev          # or: python3 build.py --serve 8000
 ```
 
-This serves the site at <http://localhost:8000/>, rebuilds it whenever the
-guide, the template, the stylesheet or a grammar in `spec/` changes, and reloads the page in the
-browser. `just dev 9000` uses another port.
+This serves the site at <http://localhost:8000/>, rebuilds it when source
+files such as the guide, examples, templates, stylesheets or grammars change,
+and reloads the page in the browser. `just dev 9000` uses another port.
 
 ### All commands
 
@@ -128,7 +133,7 @@ browser. `just dev 9000` uses another port.
 
 ## How the build works
 
-`build.py` reads the guide and splits it by headings:
+`build.py` reads the guide and `site/examples.md` and splits them by headings:
 
 | In the guide | On the site |
 |--------------|-------------|

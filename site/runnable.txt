@@ -48,6 +48,7 @@ collectdata 7241320b
 comments 87ec2ac0
 common 50710db1 9c8d168e
 compare 4812b467
+complete_programs 27d762a5 d771de96 d67c5b66 7f6e72ec 82b6cf90 d7b38341
 continue 5c00968c
 convert 1013db3c
 convert_statement acc33a62
@@ -76,6 +77,7 @@ fdiv ce2c34b7
 field d732796f
 find 57d355e5
 findstr dfcdc79a
+first_jbc_programs 7a8066ce 7093d67f 9ed08efe 8d65146a
 fmt 5dec580d ec641735
 fmts 1360d149
 fold f414b5b2 23ad60bc d989c613 711a3eaf
@@ -104,6 +106,7 @@ len 850d3238
 localdate cf8b7f69
 localtime 17040518
 locate eca2b089
+loops_and_strings 16f15393 a952a875 db0f7c28 04bed554
 lower f26b9e73 2c227b84
 maketimestamp b38ff560
 mat 3e188da8
@@ -115,6 +118,7 @@ maximum 8099c196
 mod f78bf017
 mods b3a2ceb1
 muls a3f460cb
+multivalue_records_and_arrays 16b4113b e0f10ef0 0a325dd0 b2dce2f4 1deafeac
 negs f898c108
 note_2 a7beced4
 nots c2cd1c35
@@ -137,6 +141,7 @@ regexp ad2a823d
 remove 73c1d4aa
 replace 1f637968
 rnd 7acd28a1
+routines_conversions_and_files 77feca28 6f195167 bd208ff4
 sadd 89a2c3ae 5a429f69 c203d6f2
 sdiv b5c6849c 2190b027
 seq 91cb8e2c

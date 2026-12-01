@@ -2,6 +2,7 @@
 :root {
 --page: #FFF; --panel: #FFF; --text: #000; --strong: #000; --muted: #444;
 --faint: #888; --line: #CCC; --glow: transparent; --table: #000;
+--inline-code: #EEE;
 --link: #000; --visited: #000; --hit: transparent; --hit-text: inherit;
 }
 #skip, #search, #sidebar, #links, #pager, #search-results, #menu-toggle, .copy-button, .heading-anchor {

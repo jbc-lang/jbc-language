@@ -28,6 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "jBC_Programmers_Reference_Guide.markdown"
 SITE = ROOT / "site"
+EXAMPLES = SITE / "examples.md"
+PROGRAMS = SITE / "programs"
 SPEC = ROOT / "spec"
 
 # --------------------------------------------------------------------------
@@ -380,7 +382,7 @@ def render_llms(groups, slugs, base, intro):
 # Index for the full-text search in site/search.js
 # --------------------------------------------------------------------------
 
-MARKUP_RE = re.compile(r"</?(?:pre|a)\b[^>]*>|\*\*|__|^###? ")
+MARKUP_RE = re.compile(r"</?(?:pre|a|code|samp)\b[^>]*>|\*\*|__|^###? ")
 
 
 def plain_text(page):
@@ -718,6 +720,14 @@ def build(source, out):
     head = (SITE / "head.html").read_text(encoding="utf-8")
     footer_text = (SITE / "footer.html").read_text(encoding="utf-8").strip()
     groups = parse(source.read_text(encoding="utf-8").replace("\r\n", "\n"))
+    programs = {path.name: path.read_bytes().decode("utf-8") for path in sorted(PROGRAMS.glob("*.b"))}
+    examples = re.sub(
+        r"^\{\{program:([\w-]+\.b)\}\}$",
+        lambda match: "\n".join("    " + line for line in programs[match[1]].splitlines()),
+        EXAMPLES.read_text(encoding="utf-8"),
+        flags=re.M,
+    )
+    groups[1:1] = parse(examples)
     pages = [page for group, chapters in groups for page in [group] + chapters]
     slugs = {page.slug for page in pages}
     if len(slugs) != len(pages):
@@ -834,6 +844,8 @@ def build(source, out):
     # Without .nojekyll GitHub Pages would turn every pages/*.md into an HTML
     # file of the same name as the chapter page.
     files = dict(render_llms(groups, slugs, base, intro), **{".nojekyll": "", "CNAME": cname})
+    files.update(("examples/" + name, code) for name, code in programs.items())
+    files["examples/LICENSE.txt"] = (PROGRAMS / "LICENSE.txt").read_text(encoding="utf-8")
     files["all.html"] = fill(
         template,
         title="%s – all chapters on one page" % guide,
@@ -927,11 +939,11 @@ RELOAD = b"""<script>
 
 def serve(source, out, port):
     """Serve the site locally and rebuild whenever a source file changes."""
-    watched = [source] + [SITE / name for name in ("template.html", "head.html", "footer.html", "index.css", "llms.txt", "single.html", "sidebar.js", "search.js", "search.css", "mobile.js", "mobile.css", "favicon.svg", "robots.txt", "notfound.html", "home.html", "site.webmanifest", "content.js", "print.css", "runnable.txt")] + [SPEC / name for name in ("jbc.y", "preprocessor.y", "keywords.tsv", "tools/grammar_diagrams.py")]
+    watched = [source, EXAMPLES, PROGRAMS / "LICENSE.txt"] + [SITE / name for name in ("template.html", "head.html", "footer.html", "index.css", "llms.txt", "single.html", "sidebar.js", "search.js", "search.css", "mobile.js", "mobile.css", "favicon.svg", "robots.txt", "notfound.html", "home.html", "site.webmanifest", "content.js", "print.css", "runnable.txt")] + [SPEC / name for name in ("jbc.y", "preprocessor.y", "keywords.tsv", "tools/grammar_diagrams.py")]
     state = {"build": 0}
 
     def stamps():
-        return [p.stat().st_mtime_ns if p.exists() else 0 for p in watched]
+        return [p.stat().st_mtime_ns if p.exists() else 0 for p in watched + sorted(PROGRAMS.glob("*.b"))]
 
     def rebuild():
         try:
