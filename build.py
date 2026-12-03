@@ -416,8 +416,8 @@ def render_search_index(groups):
 # Page assembly
 # --------------------------------------------------------------------------
 
-CONTENT_OPEN = '<div id="content">'
-TIMESTAMP_RE = re.compile(r'<div id="timestamp">Last update: ([^<]*)</div>')
+# The footer's "Site built" line. Every build writes a new one.
+BUILT_RE = re.compile(r'<div id="built">[^<]*</div>')
 
 
 def render_sidebar(groups, prefix, suffix=".html"):
@@ -475,20 +475,13 @@ def render_home(page, slugs, guide):
     return content
 
 
-def stamp_time(stamp):
-    """'Sat, 16 Jul 2022 15:34' or '... 15:34 UTC' as a datetime."""
-    return datetime.strptime(stamp.replace(" UTC", ""), "%a, %d %b %Y %H:%M")
-
-
-def render_single(groups, slugs, stamps):
-    """Every chapter in one page, under the stamp of the newest chapter."""
+def render_single(groups, slugs):
+    """Every chapter in one page."""
     out = []
     for group, pages in groups:
         out.append('<h1 id="%s%s" class="group">%s</h1>' % (ANCHOR, group.slug, group.title))
         for page in pages:
             out.append(render_content(page, slugs, single=True))
-    newest = max((stamps[page.slug] for group, pages in groups for page in pages), key=stamp_time)
-    out.append('<div id="timestamp">Last update: %s</div>' % newest)
     return "\n".join(out)
 
 
@@ -500,17 +493,9 @@ def description(page, guide):
     return text if text.endswith(("...", ".", "?", "!")) else text + "."
 
 
-def iso_time(stamp):
-    """A "Last update" stamp in ISO 8601. Stamps without a zone are UTC too."""
-    return stamp_time(stamp).strftime("%Y-%m-%dT%H:%M:00+00:00")
-
-
-def render_meta(base, guide, url, title, text, kind="website", stamp=None, robots=None):
+def render_meta(base, guide, url, title, text, kind="website", robots=None):
     """The head tags that differ per page: description, canonical address,
-    link previews and, for chapters, structured data for search engines.
-
-    They sit outside the compared text, so they never change a page's stamp.
-    """
+    link previews and, for chapters, structured data for search engines."""
     attr = lambda value: html.escape(value, quote=True)
     out = ['<meta name="description" content="%s">' % attr(text)]
     if robots:
@@ -533,7 +518,6 @@ def render_meta(base, guide, url, title, text, kind="website", stamp=None, robot
                 "headline": title,
                 "description": text,
                 "url": url,
-                "dateModified": iso_time(stamp),
                 "inLanguage": "en",
                 "isPartOf": {"@type": "WebSite", "name": guide, "url": base},
             },
@@ -551,20 +535,18 @@ def render_meta(base, guide, url, title, text, kind="website", stamp=None, robot
     return "\n".join(out) + "\n"
 
 
-def render_sitemap(base, home_stamp, groups, stamps, others):
-    """sitemap.xml: the home page and the chapter pages with their "Last
-    update" day, then `others`.
+def render_sitemap(base, groups, others):
+    """sitemap.xml: the home page and the chapter pages, then `others`.
 
     The group pages hold only a heading and all.html repeats every chapter, so
-    neither is listed.
+    neither is listed. No page has a date of its own, so none is given.
     """
-    urls = [(base, home_stamp)]
-    urls += [(base + "pages/%s.html" % page.slug, stamps[page.slug]) for group, pages in groups for page in pages]
-    urls += [(base + relative, None) for relative in others]
+    urls = [base]
+    urls += [base + "pages/%s.html" % page.slug for group, pages in groups for page in pages]
+    urls += [base + relative for relative in others]
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for loc, stamp in urls:
-        lastmod = "<lastmod>%s</lastmod>" % stamp_time(stamp).strftime("%Y-%m-%d") if stamp else ""
-        out.append("<url><loc>%s</loc>%s</url>" % (html.escape(loc), lastmod))
+    for loc in urls:
+        out.append("<url><loc>%s</loc></url>" % html.escape(loc))
     out.append("</urlset>")
     return "\n".join(out) + "\n"
 
@@ -644,11 +626,8 @@ def render_report(title, url):
     }
 
 
-PAGER_RE = re.compile(r'<nav id="pager".*?</nav>', re.S)
-
-
 def render_pager(previous, following):
-    """Links to the chapters before and after, placed above "Last update"."""
+    """Links to the chapters before and after, placed under the chapter."""
     links = []
     if previous:
         links.append('<a rel="prev" href="%s.html"><span>Previous</span>%s</a>' % (previous.slug, previous.title))
@@ -657,43 +636,20 @@ def render_pager(previous, following):
     return '<nav id="pager" aria-label="Previous and next chapter">%s</nav>' % "".join(links) if links else ""
 
 
-def split_page(text):
-    """Return (content, timestamp) of a previously built page, or None.
-
-    The pager is left out of the content: it changes when a neighbouring
-    chapter does, which is not a change of this page's text.
-    """
-    start = text.find(CONTENT_OPEN)
-    stamp = None
-    for stamp in TIMESTAMP_RE.finditer(text):
-        pass
-    if start < 0 or stamp is None:
-        return None
-    return PAGER_RE.sub("", text[start + len(CONTENT_OPEN):stamp.start()]), stamp.group(1)
-
-
-TRAILING_SPACE_RE = re.compile(r"[ \t]+((?:</span>)*)$", re.M)
-
-
-def same_text(one, two):
-    """Compare two page bodies, ignoring whitespace at the end of source lines."""
-    return TRAILING_SPACE_RE.sub(r"\1", one) == TRAILING_SPACE_RE.sub(r"\1", two)
-
-
-def read_text(path):
-    try:
-        return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
-    except FileNotFoundError:
-        return None
-
-
 def write_text(path, text):
+    """Write a file that differs from the one on disk.
+
+    Returns whether anything but the "Site built" line changed. That line
+    changes in every page on every build, and a page that differs in nothing
+    else is not listed as changed.
+    """
     data = text.encode("utf-8")
-    if not path.exists() or path.read_bytes() != data:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-        return True
-    return False
+    old = path.read_bytes() if path.exists() else None
+    if old == data:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return old is None or BUILT_RE.sub("", old.decode("utf-8", "replace")) != BUILT_RE.sub("", text)
 
 
 def intro_text():
@@ -704,8 +660,8 @@ def intro_text():
 def build(source, out):
     """Build the site into `out`.
 
-    A page keeps the "Last update" stamp it already has in `out` for as long
-    as its text is unchanged, so `out` is also the previous build.
+    The footer of every page gives the time of the build ("Site built").
+    No page has a date of its own.
 
     Besides the chapter pages the build writes the CNAME file, the Markdown
     files for language models (llms.txt, llms-full.txt, pages/*.md), all.html
@@ -742,33 +698,27 @@ def build(source, out):
     css = render_css()
     images = {}
     written = []
-    stamps = {}
 
     def emit(relative, title, sidebar, content, meta, pager="", report=None):
-        """Write one page; `meta(stamp)` gives its head tags and `report` is
-        the (title, address) the footer's report link names."""
-        old = read_text(out / relative)
-        parts = split_page(old) if old else None
-        stamp = now
-        if parts and same_text(parts[0], content):
-            content, stamp = parts
+        """Write one page; `meta` is its head tags and `report` is the
+        (title, address) the footer's report link names."""
         text = fill(
             template,
             title=title,
             css=css,
             sidebar=sidebar,
-            content=content + pager + '<div id="timestamp">Last update: %s</div>' % stamp,
-            meta=meta(stamp),
+            content=content + pager,
+            meta=meta,
             head=head,
             footer=fill(
                 footer_text,
                 view='<a href="/all.html">Single page</a>',
+                built=now,
                 **render_report(*(report or (title, base + relative)))
             ),
         )
         if write_text(out / relative, text):
             written.append(relative)
-        return stamp
 
     # Keyed by slug; the INDEX chapter is pages/index.html, not index.html.
     sidebar = contents_sidebar(render_sidebar(groups, ""), "")
@@ -787,18 +737,15 @@ def build(source, out):
             if other
         )
         if page.slug in runnable:
-            # In the head, so the compared text and the dates stay as they are.
             links += '<meta name="jbc-runnable" content="%s">\n' % runnable[page.slug]
         url = base + "pages/%s.html" % page.slug
         text = description(page, guide)
         if page.slug in group_pages:
             # Only a heading: kept for old links, left out of search results.
-            meta = lambda stamp, url=url, text=text, title=page.title: render_meta(base, guide, url, title, text, robots="noindex")
+            meta = render_meta(base, guide, url, page.title, text, robots="noindex")
         else:
-            meta = lambda stamp, url=url, text=text, title=page.title, links=links: render_meta(
-                base, guide, url, title, text, kind="article", stamp=stamp
-            ) + links
-        stamps[page.slug] = emit(
+            meta = render_meta(base, guide, url, page.title, text, kind="article") + links
+        emit(
             "pages/%s.html" % page.slug,
             page.title if page.title == guide else "%s – %s" % (page.title, guide),
             mark_current(sidebar, page.slug),
@@ -814,21 +761,21 @@ def build(source, out):
     home_runnable = (
         '<meta name="jbc-runnable" content="%s">\n' % runnable[PREFACE] if PREFACE in runnable else ""
     )
-    home_stamp = emit(
+    emit(
         "index.html",
         guide,
         contents_sidebar(render_sidebar(groups, "pages/"), "pages/"),
         render_home(preface, slugs, guide),
-        lambda stamp: render_meta(base, guide, base, guide, home_text) + home_runnable,
+        render_meta(base, guide, base, guide, home_text) + home_runnable,
         report=(guide, base),
     )
     contents_url = base + "pages/%s.html" % CONTENTS
-    stamps[CONTENTS] = emit(
+    emit(
         "pages/%s.html" % CONTENTS,
         "Contents – %s" % guide,
         mark_current(sidebar, CONTENTS),
         render_contents(groups),
-        lambda stamp: render_meta(base, guide, contents_url, "Contents", home_text),
+        render_meta(base, guide, contents_url, "Contents", home_text),
         report=("Contents", contents_url),
     )
     # GitHub Pages answers any missing address with this page, at any depth,
@@ -838,7 +785,7 @@ def build(source, out):
         "Page not found – %s" % guide,
         contents_sidebar(render_sidebar(groups, "/pages/"), "/pages/"),
         (SITE / "notfound.html").read_text(encoding="utf-8").strip(),
-        lambda stamp: "",
+        "",
     )
 
     intro = intro_text()
@@ -852,7 +799,7 @@ def build(source, out):
         title="%s – all chapters on one page" % guide,
         css=css,
         sidebar=render_sidebar(groups, "#" + ANCHOR, suffix=""),
-        content=extract_images(render_single(groups, slugs, stamps), images),
+        content=extract_images(render_single(groups, slugs), images),
         meta=render_meta(base, guide, base + "all.html", guide, home_text),
         head=head
         + (SITE / "single.html").read_text(encoding="utf-8")
@@ -860,6 +807,7 @@ def build(source, out):
         footer=fill(
             footer_text,
             view='<a href="/">Chapters</a>',
+            built=now,
             **render_report("all chapters on one page", base + "all.html")
         ),
     )
@@ -869,7 +817,7 @@ def build(source, out):
     # The data files explorer: site/jfiles as it is, served at /jfiles/.
     files.update(("jfiles/" + path.relative_to(JFILES).as_posix(), path.read_text(encoding="utf-8")) for path in jfiles_sources())
     files["robots.txt"] = fill((SITE / "robots.txt").read_text(encoding="utf-8"), base=base)
-    files["sitemap.xml"] = render_sitemap(base, home_stamp, groups, stamps, ["pages/%s.html" % CONTENTS] + sorted(grammars) + ["jfiles/"])
+    files["sitemap.xml"] = render_sitemap(base, groups, ["pages/%s.html" % CONTENTS] + sorted(grammars) + ["jfiles/"])
     for name in ("index.css", "sidebar.js", "search.js", "search.css", "mobile.js", "mobile.css", "favicon.svg", "site.webmanifest", "content.js", "print.css"):
         files[name] = (SITE / name).read_text(encoding="utf-8")
     for relative, text in files.items():

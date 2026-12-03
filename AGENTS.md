@@ -31,26 +31,24 @@ the list with what the change was meant to do.
   this generator replaced: `&gt` without a semicolon in code, emphasis left
   alone on some lines, every line of a list block becoming an item, the
   fallback for a mistyped anchor.
-  Fixing one changes the text of every page it touches, and so their dates.
+  Fixing one changes the text of every page it touches.
   Do it only when asked.
 - `site/template.html` and `site/index.css` came from the original site and
   were frozen until the comparison with it was retired. They can be edited
   now. The search, the narrow-screen layout and the single-page view still
   live in their own files and are loaded through `site/head.html`.
 
-## "Last update" dates
+## The build date
 
-A page keeps its date only while its rendered text is unchanged; the previous
-build is the only record (README "Last update dates").
+The footer of every page carries one line, `<div id="built">`, with the time
+of the build (README "Build date"). No page has a date of its own.
 
-- A change to what `render_content` or `highlight` produce gives every affected
-  page today's date on the next publish. Avoid it unless that is the intent,
-  and say so in the pull request.
-- The head, the footer, the sidebar and the pager (`<nav id="pager">`,
-  which `split_page` strips) are outside the compared text, so changing
-  them does not touch the dates.
-- Locally a fresh clone has no previous build. To see real dates, unpack
-  `gh-pages` into `_site/` first, as README shows.
+- That line changes in every page on every build. `write_text` leaves it out
+  when it decides whether a file counts as changed, through `BUILT_RE`. Change
+  the line's markup in `site/footer.html` and `BUILT_RE` together, or every
+  build lists every page.
+- A change to what `render_content` or `highlight` produce still rewrites
+  every affected page. Say so in the pull request.
 
 ## Checking a change
 
@@ -72,8 +70,8 @@ There are no unit tests. A change to the build is checked with:
 - **Absolute addresses.** The pages use `/search.js`, `/all.html` and
   `/llms.txt`. The site is served from the root of its domain; keep it so.
 - **Anchors in `all.html`** carry the prefix in `ANCHOR`, which `site/search.js`
-  repeats. Without it the TIMESTAMP chapter takes the id of the page's own
-  `#timestamp` element.
+  repeats. Without it a chapter can take the id of a part of the page, such
+  as `#search` or `#content`. Published links use the prefix, so keep it.
 - **`.nojekyll`** must stay in the output. Without it GitHub Pages converts
   every `pages/*.md` into an HTML file named like the chapter page.
 - **The publish workflow** runs only for the paths listed in

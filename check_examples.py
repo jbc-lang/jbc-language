@@ -41,7 +41,7 @@ EXPECTED_ERRORS = {
     "ca90103a",  # abort: ABORT 201 on a file with a random name
 }
 
-CONTENT_RE = re.compile(r'<div id="content">(.*?)<div id="timestamp">', re.S)
+CONTENT_RE = re.compile(r'<div id="content">(.*?)<footer>', re.S)
 PRE_RE = re.compile(r"<pre[^>]*>(.*?)</pre>", re.S)
 LINE_RE = re.compile(r"<span>(.*?)</span>(?=<span>|$)", re.S)
 TAG_RE = re.compile(r"<[^>]+>")
