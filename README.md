@@ -92,8 +92,10 @@ This writes the site to `_site/`:
   assistants (see below).
 - `grammar/jbc.html` and `grammar/preprocessor.html`, railroad diagrams of
   the grammars in `spec/` (see below).
+- `jfiles/`, the data files explorer (see below).
 - `robots.txt` and `sitemap.xml` for search engines. The sitemap lists every
-  chapter page with the day of its "Last update" and the grammar pages; it
+  chapter page with the day of its "Last update", the grammar pages and the
+  data files explorer; it
   leaves out the group pages, which hold only a heading, and `all.html`.
 - `404.html`, which GitHub Pages shows for any missing address (`just dev`
   does the same). Its text is in `site/notfound.html`.
@@ -360,6 +362,25 @@ To look at them locally, run `just dev` and open
 <http://localhost:8000/grammar/jbc.html>. The page is rebuilt when a grammar,
 `spec/keywords.tsv` or the generator changes. The publish workflow also runs
 for changes to those files.
+
+### Data files explorer
+
+<https://jbc-lang.org/jfiles/> shows a jBASE hashed file of type J3, JP, J4
+or JR in the browser: a map of its frames, a block diagram of the type, every
+field of a frame over a hex dump, and the path of a key lookup. The guide
+links to it from the front page and from the chapters under "Data file
+formats". A link can name a view after `#`, as in `/jfiles/#type=JR`.
+
+The page is `site/jfiles/index.html`. The other files in `site/jfiles/` are
+copies from `jfiles/visual` in
+[begoon/jbc-internals](https://github.com/begoon/jbc-internals), where they
+are written and checked against files made by TAFC: `jfile.js` (the reader),
+`visual.js` and `visual.css` (the page), `samples.js` (the sample files) and
+`diagrams/*.svg`. Change them there, then run `just jfiles` to copy them
+again; it takes the path of `jfiles/visual` and defaults to
+`../jbc-internals/jfiles/visual`. The build copies the folder to `jfiles/` as
+it is, and `just dev` rebuilds when a file in it changes. The page has no
+"Last update" date.
 
 ### Checking what a change publishes
 

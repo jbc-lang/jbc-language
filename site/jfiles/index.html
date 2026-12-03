@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4F4F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1B1A" media="(prefers-color-scheme: dark)">
+<title>jBC/jBASE data files explorer – J3, JP, J4 and JR</title>
+<meta name="description" content="See inside a jBASE hashed file of type J3, JP, J4 or JR: its frames, groups and records, every field of a frame over a hex dump, and the path of a key lookup.">
+<link rel="canonical" href="https://jbc-lang.org/jfiles/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/jfiles/visual.css">
+<style>
+body { margin: 0; padding: 20px 16px 40px; background: #F4F4F4; color: #302F2D; font: 16px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; }
+main > p { max-width: 90ch; margin: 0 0 14px; line-height: 1.4; }
+#links { font-size: 14px; }
+a:link { color: #0000EE; }
+a:visited { color: #551A8B; }
+@media (prefers-color-scheme: dark) {
+body { background: #1C1B1A; color: #E4E1DC; }
+a:link { color: #8AB4F8; }
+a:visited { color: #C58AF9; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>jBC/jBASE data files explorer</h1>
+<p>Each square is one frame of a hashed file that TAFC made. Choose a frame to see its fields over its bytes, follow a file offset to the frame it names, or look a key up to see the path from its hash to its record.</p>
+<p id="links"><a href="/">jBC Programmers Reference Guide</a> &middot; <a href="/pages/hashed_file_types.html">Hashed file types</a> &middot; <a href="/pages/j4_file_format.html">J4 file format</a> &middot; <a href="/pages/jr_file_format.html">JR file format</a> &middot; <a href="/pages/j3_and_jp_file_formats.html">J3 and JP file formats</a> &middot; <a href="/pages/reading_hashed_files_with_jfiles.html">The jfiles command</a></p>
+<div id="jfile"></div>
+<noscript><p>The explorer needs JavaScript. The formats are described in the guide, from <a href="/pages/hashed_file_types.html">Hashed file types</a> on.</p></noscript>
+</main>
+<script src="/jfiles/jfile.js"></script>
+<script src="/jfiles/samples.js"></script>
+<script src="/jfiles/visual.js"></script>
+<script>
+JFileVisual.mount(document.getElementById("jfile"), { samples: JFILE_SAMPLES, hash: true, diagrams: "/jfiles/diagrams/" });
+</script>
+</body>
+</html>

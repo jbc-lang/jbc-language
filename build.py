@@ -31,6 +31,7 @@ SITE = ROOT / "site"
 EXAMPLES = SITE / "examples.md"
 PROGRAMS = SITE / "programs"
 SPEC = ROOT / "spec"
+JFILES = SITE / "jfiles"
 
 # --------------------------------------------------------------------------
 # Document model
@@ -711,7 +712,7 @@ def build(source, out):
     with the whole guide in one page, the full-text search (search.js,
     search.css and its index, search.json), the layout for narrow screens
     (mobile.js, mobile.css) and the railroad diagrams of the grammars in
-    spec/ (grammar/*.html), and robots.txt and sitemap.xml for search engines.
+    spec/ (grammar/*.html), the data files explorer (jfiles/), and robots.txt and sitemap.xml for search engines.
 
     Returns the list of files that were written.
     """
@@ -865,8 +866,10 @@ def build(source, out):
     files["search.json"] = render_search_index(groups)
     grammars = render_grammars()
     files.update(grammars)
+    # The data files explorer: site/jfiles as it is, served at /jfiles/.
+    files.update(("jfiles/" + path.relative_to(JFILES).as_posix(), path.read_text(encoding="utf-8")) for path in jfiles_sources())
     files["robots.txt"] = fill((SITE / "robots.txt").read_text(encoding="utf-8"), base=base)
-    files["sitemap.xml"] = render_sitemap(base, home_stamp, groups, stamps, ["pages/%s.html" % CONTENTS] + sorted(grammars))
+    files["sitemap.xml"] = render_sitemap(base, home_stamp, groups, stamps, ["pages/%s.html" % CONTENTS] + sorted(grammars) + ["jfiles/"])
     for name in ("index.css", "sidebar.js", "search.js", "search.css", "mobile.js", "mobile.css", "favicon.svg", "site.webmanifest", "content.js", "print.css"):
         files[name] = (SITE / name).read_text(encoding="utf-8")
     for relative, text in files.items():
@@ -895,6 +898,11 @@ def build(source, out):
             path.unlink()
             written.append("pages/%s (removed)" % path.name)
     return written
+
+
+def jfiles_sources():
+    """The files of the data files explorer, all of them text."""
+    return sorted(path for path in JFILES.rglob("*") if path.is_file() and not path.name.startswith("."))
 
 
 def render_grammars():
@@ -943,7 +951,7 @@ def serve(source, out, port):
     state = {"build": 0}
 
     def stamps():
-        return [p.stat().st_mtime_ns if p.exists() else 0 for p in watched + sorted(PROGRAMS.glob("*.b"))]
+        return [p.stat().st_mtime_ns if p.exists() else 0 for p in watched + sorted(PROGRAMS.glob("*.b")) + jfiles_sources()]
 
     def rebuild():
         try:
