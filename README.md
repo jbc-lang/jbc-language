@@ -40,7 +40,7 @@ jbc-lang.org.
 | `site/template.html` | The HTML shell of every page: sidebar and search box. |
 | `site/index.css` | The stylesheet. Its colours are custom properties at the top, with a second set for `prefers-color-scheme: dark`; `search.css` and `mobile.css` use them too. With `search.css`, `mobile.css` and `print.css` it is copied into a `<style>` in every page, in that order, without comments. |
 | `site/print.css` | Printing: only the chapter, in black on white, without the sidebar, search, pager or buttons. |
-| `site/content.js` | "Run" and "Copy" buttons on code blocks (see "Running examples in the playground"), a link anchor on section headings, with ids such as `#syntax-elements` (on `all.html`, `#chapter-locate-syntax-elements`), and links from statement and function names to their chapters (see "Links between chapters"). Added in the browser so the pages' compared text, and their dates, stay as they are. |
+| `site/content.js` | "Run" and "Copy" buttons on code blocks (see "Running examples in the playground"), a link anchor on section headings, with ids such as `#syntax-elements` (on `all.html`, `#chapter-locate-syntax-elements`), and links from statement and function names to their chapters (see "Links between chapters"). Added in the browser, so the pages hold the guide's text and little else. |
 | `site/site.webmanifest` | The web app manifest: name, colours and icons for a home-screen shortcut. |
 | `site/sidebar.js` | Keeps the sidebar's scroll position and title filter between pages, and scrolls the current chapter (marked by the build) into the middle of the sidebar when it is out of view. Loaded before `search.js`. |
 | `site/head.html` | Extra tags for the page head (analytics, search, narrow screens). |
@@ -94,9 +94,9 @@ This writes the site to `_site/`:
   the grammars in `spec/` (see below).
 - `jfiles/`, the data files explorer (see below).
 - `robots.txt` and `sitemap.xml` for search engines. The sitemap lists every
-  chapter page with the day of its "Last update", the grammar pages and the
-  data files explorer; it
-  leaves out the group pages, which hold only a heading, and `all.html`.
+  chapter page, the grammar pages and the data files explorer; it leaves out
+  the group pages, which hold only a heading, and `all.html`. It gives no
+  dates.
 - `404.html`, which GitHub Pages shows for any missing address (`just dev`
   does the same). Its text is in `site/notfound.html`.
 - `jbc-logo.png`, copied from `images/`, the picture in link previews.
@@ -107,9 +107,8 @@ This writes the site to `_site/`:
 Every page's head carries a description (the first sentence of the chapter,
 or a stock sentence when it has none), a canonical address, Open Graph tags
 for link previews and, on chapter pages, `TechArticle` and `BreadcrumbList`
-structured data whose `dateModified` is the "Last update" stamp. The group
-pages, which hold only a heading, and `all.html` are marked `noindex`. All of
-it is outside the compared text, so it never changes a page's date.
+structured data. The group pages, which hold only a heading, and `all.html`
+are marked `noindex`.
 
 `_site/` is ignored by git.
 
@@ -169,29 +168,18 @@ strings and comments. It knows the functions and statements listed at the top
 of `build.py` (`FUNCTIONS`, `COMMANDS`, `TYPES`). A keyword that is not in
 those lists stays uncoloured, so add it there when a new example needs it.
 
-### "Last update" dates
+### Build date
 
-Every page ends with the date its text last changed. The generator does not
-keep a database of dates. It reads the previous build of the page and, if the
-text is the same, keeps the date that page already has. A page whose text has
-changed gets the time of the build, in UTC.
+The footer of every page says when the site was built: "Site built", with the
+time of the build in UTC. It is the same on every page and changes with every
+publish. No page has a date of its own: until December 2026 each page ended
+with a "Last update" date, which the build kept by comparing the page with
+its previous build.
 
-The "Previous" and "Next" links above the date are not part of the compared
-text: they change when a neighbouring chapter is added, removed or renamed,
-which does not change this page.
-
-On your machine the previous build is `_site/` itself. A fresh clone has none,
-so a plain `just build` stamps every page with the current time. That only
-affects your local copy: the published site takes its dates from the
-`gh-pages` branch. To start from the published dates locally, unpack that
-branch into `_site/` before the first build:
-
-```sh
-git fetch origin gh-pages
-mkdir -p _site
-git archive origin/gh-pages | tar -x -C _site
-just build
-```
+Because that line changes in every page on every build, the build does not
+count it: a page that differs from the previous build in nothing else is
+written but not listed as changed. So `just build` twice still ends with
+`0 files changed`, and `just check` lists only real changes.
 
 ### Search
 
@@ -268,8 +256,7 @@ it, then:
 
 A block that builds, prints something and exits with status 0 is listed in
 `site/runnable.txt` by a hash of its text. The build puts each chapter's
-hashes in `<meta name="jbc-runnable">` in the head, outside the compared
-text, and `content.js` adds the button to the blocks whose text has a listed
+hashes in `<meta name="jbc-runnable">` in the head, and `content.js` adds the button to the blocks whose text has a listed
 hash. A block whose text changes loses its button until `just examples`
 runs again; it never gets the wrong one. A few blocks are written to stop
 with an error, such as the `ABORT` example. They are listed by hash in
@@ -310,8 +297,7 @@ to print or to save for reading offline.
 
 Every page links to it with "Single page" at the top right, and it links back
 with "Chapters". Its sidebar and the links between chapters jump within the
-page. It ends with one "Last update" date, that of the chapter changed most
-recently. The page asks search engines not to index it, so that they keep
+page. The page asks search engines not to index it, so that they keep
 sending readers to the chapter pages.
 
 ### Markdown for AI assistants
@@ -356,7 +342,7 @@ Each rule of the grammar is drawn as a railroad diagram and written out in
 EBNF. Every page links to them with "Grammar" at the top right. The build
 makes them with `spec/tools/grammar_diagrams.py`, whose `GRAMMARS` list names
 the pages. [spec/README.md](spec/README.md#railroad-diagrams) says how the
-yacc rules are rewritten for reading. These pages have no "Last update" date.
+yacc rules are rewritten for reading. These pages have no "Site built" line.
 
 To look at them locally, run `just dev` and open
 <http://localhost:8000/grammar/jbc.html>. The page is rebuilt when a grammar,
@@ -380,7 +366,7 @@ are written and checked against files made by TAFC: `jfile.js` (the reader),
 again; it takes the path of `jfiles/visual` and defaults to
 `../jbc-internals/jfiles/visual`. The build copies the folder to `jfiles/` as
 it is, and `just dev` rebuilds when a file in it changes. The page has no
-"Last update" date.
+"Site built" line.
 
 ### Checking what a change publishes
 
@@ -397,8 +383,8 @@ change:
 - after editing a grammar in `spec/`, only `grammar/*.html` should be listed;
 - after a change to `build.py` that is not meant to alter the pages, nothing
   should be listed;
-- a long list of `pages/*.html` means every one of those pages changes, and
-  if their text changed they also get a new "Last update" date.
+- a long list of `pages/*.html` means every one of those pages changes in
+  more than its "Site built" line.
 
 ### Where the generator comes from
 
@@ -406,7 +392,7 @@ The generator was written in 2026 to reproduce the pages of the previous,
 hand-published site (<https://vladimirk2.github.io/>) exactly. It was checked
 against that site byte for byte until the site had moved here, and a few
 oddities of the original tool remain in `build.py` for that reason. Removing
-one changes the text of the pages it affects, and with it their dates.
+one changes the text of the pages it affects.
 
 ## Publishing
 

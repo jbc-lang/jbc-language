@@ -228,12 +228,12 @@ text-decoration: none;
 #content pre a.name-link:hover {
 text-decoration: underline;
 }
-#timestamp {
+#built {
 border-top: 1px dashed var(--faint);
 color: var(--faint);
 line-height: 26px;
 }
-#timestamp:hover {
+#built:hover {
 border-top: 1px solid var(--text);
 color: var(--text);
 }

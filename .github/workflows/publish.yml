@@ -27,8 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The published branch is also the previous build: pages whose text has
-      # not changed keep their "Last update" stamp.
+      # The build is written over the published branch, and the difference
+      # is what gets committed.
       - uses: actions/checkout@v7
         with:
           ref: gh-pages
