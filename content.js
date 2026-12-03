@@ -1,7 +1,7 @@
 // A "Copy" button on every code block, a link anchor on every section heading
 // and links from statement and function names to their chapters. They are
-// added here rather than by the build: changes written into the pages would
-// change their compared text, and so their "Last update" dates.
+// added here rather than by the build, so the pages hold the guide's text
+// and little else.
 (function () {
   "use strict";
 
@@ -184,7 +184,7 @@
     : null;
   const NAME_RE = new RegExp("^" + NAME + "$");
   // An <a name> without href is only a target and may hold whole chapters.
-  const LINK_SKIPPED = "a[href], h1, h2, h3, h4, #pager, #timestamp, footer, #search-results, script, style, button";
+  const LINK_SKIPPED = "a[href], h1, h2, h3, h4, #pager, footer, #search-results, script, style, button";
 
   let current = self;
   let linked = new Set();
