@@ -24,6 +24,11 @@ check:
 examples *args: build
     python3 check_examples.py {{args}}
 
+# copy the data files explorer from a jbc-internals checkout into site/jfiles/
+jfiles source="../jbc-internals/jfiles/visual":
+    cp {{source}}/jfile.js {{source}}/visual.js {{source}}/visual.css {{source}}/samples.js site/jfiles/
+    cp {{source}}/diagrams/*.svg site/jfiles/diagrams/
+
 # remove the build output
 clean:
     rm -rf _site
