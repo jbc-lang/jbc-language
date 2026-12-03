@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://jbc-lang.org/pages/jr_file_format.html">
 <meta property="og:image" content="https://jbc-lang.org/jbc-logo.png">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"JR file format","description":"A JR file starts as a header frame and grows one frame at a time.","url":"https://jbc-lang.org/pages/jr_file_format.html","dateModified":"2026-12-03T01:54:00+00:00","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"jBC Programmers Reference Guide","url":"https://jbc-lang.org/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"jBC Programmers Reference Guide","item":"https://jbc-lang.org/"},{"@type":"ListItem","position":2,"name":"JR file format","item":"https://jbc-lang.org/pages/jr_file_format.html"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"JR file format","description":"A JR file starts as a header frame and grows one frame at a time.","url":"https://jbc-lang.org/pages/jr_file_format.html","dateModified":"2026-12-03T08:28:00+00:00","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"jBC Programmers Reference Guide","url":"https://jbc-lang.org/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"jBC Programmers Reference Guide","item":"https://jbc-lang.org/"},{"@type":"ListItem","position":2,"name":"JR file format","item":"https://jbc-lang.org/pages/jr_file_format.html"}]}]</script>
 <link rel="prev" href="https://jbc-lang.org/pages/j4_file_format.html">
 <link rel="next" href="https://jbc-lang.org/pages/j3_and_jp_file_formats.html">
 <style>:root {
@@ -924,7 +924,9 @@ break-inside: avoid;
  header holds a table of pointers to groups. A group is one frame. A
  group that outgrows its frame splits: first into more slots of the
  table, then into pointer frames outside the header. See
- <a href="hashed_file_types.html">Hashed file types</a> for what all types share.
+ <a href="hashed_file_types.html">Hashed file types</a> for what all types share. The
+ <a href="/jfiles/#type=JR">data files explorer</a> draws this structure and shows
+ it in sample JR files.
 </p>
 <p>Offsets in the file are 8 bytes long. The frame size was 4096 in every
  file studied.
@@ -1034,7 +1036,7 @@ break-inside: avoid;
 <p>Not described: secure updates (flag 0x200), preallocation with MINSPLIT,
  frame sizes other than 4096 and revision 1 files, which use one hash for
  all levels.
-</p><nav id="pager" aria-label="Previous and next chapter"><a rel="prev" href="j4_file_format.html"><span>Previous</span>J4 file format</a><a rel="next" href="j3_and_jp_file_formats.html"><span>Next</span>J3 and JP file formats</a></nav><div id="timestamp">Last update: Thu, 03 Dec 2026 01:54 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=JR%20file%20format%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fpages%2Fjr_file_format.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20JR%20file%20format&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fpages%2Fjr_file_format.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/all.html">Single page</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
+</p><nav id="pager" aria-label="Previous and next chapter"><a rel="prev" href="j4_file_format.html"><span>Previous</span>J4 file format</a><a rel="next" href="j3_and_jp_file_formats.html"><span>Next</span>J3 and JP file formats</a></nav><div id="timestamp">Last update: Thu, 03 Dec 2026 08:28 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=JR%20file%20format%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fpages%2Fjr_file_format.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20JR%20file%20format&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fpages%2Fjr_file_format.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/all.html">Single page</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
 </main>
 </body>
 </html>

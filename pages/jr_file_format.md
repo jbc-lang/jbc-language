@@ -4,7 +4,9 @@ A JR file starts as a header frame and grows one frame at a time. The
 header holds a table of pointers to groups. A group is one frame. A
 group that outgrows its frame splits: first into more slots of the
 table, then into pointer frames outside the header. See
-[Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md) for what all types share.
+[Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md) for what all types share. The
+[data files explorer](/jfiles/#type=JR) draws this structure and shows
+it in sample JR files.
 
 Offsets in the file are 8 bytes long. The frame size was 4096 in every
 file studied.

@@ -18,6 +18,7 @@ This is an unofficial document. Use it at your own risk, and read its license ag
 - **Run jBC in your browser** with the [jBC Playground](https://online.jbc-lang.org/).
 - **Edit jBC in VS Code** with the [jBC extension](https://marketplace.visualstudio.com/items?itemName=alexander-demin.jbc-vscode). It highlights jBC programs (.b) and T24 test cases (.tut). [Source code](https://github.com/jbc-lang/jbc-vscode).
 - **Compile jBC natively** with [jbcc](https://pypi.org/project/jbcc/), an MIT-licensed jBC-to-C compiler tested against the T24 R07, R10, R13 and R19 source corpora.
+- **Look inside jBASE data files** with the [jBC/jBASE data files explorer](/jfiles/), which shows the frames, groups and records of J3, JP, J4 and JR files in your browser.
 - **Contribute** through the [jbc-language](https://github.com/jbc-lang/jbc-language) repository, which holds the guide's source, grammar and function catalogue.
 
 With uv and a C99 compiler, jbcc builds and runs a program in one command:
@@ -1800,6 +1801,12 @@ files and secondary indexes are not described.
 See [Reading hashed files with jfiles](https://jbc-lang.org/pages/reading_hashed_files_with_jfiles.md)
 for a command that reads all four types.
 
+The [jBC/jBASE data files explorer](/jfiles/) shows a file of any of the
+four types in the browser: a map of its frames, a block diagram of the
+type, every field of a frame over its bytes, and the path of a key
+lookup from the hash to the record. It offers files made by TAFC as
+samples and can open a file of your own.
+
 ## Reading hashed files with jfiles
 
 jfiles is a command that reads hashed files without jBASE or TAFC. It
@@ -1924,7 +1931,8 @@ bytes:
 A J4 file holds a header frame, a fixed number of group frames and,
 after them, frames allocated on demand. A record key is hashed to a
 group. See [Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md) for what all types
-share.
+share. The [data files explorer](/jfiles/#type=J4) draws this structure
+and shows it in sample J4 files.
 
 Offsets in the file are 8 bytes long.
 
@@ -2045,7 +2053,9 @@ A JR file starts as a header frame and grows one frame at a time. The
 header holds a table of pointers to groups. A group is one frame. A
 group that outgrows its frame splits: first into more slots of the
 table, then into pointer frames outside the header. See
-[Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md) for what all types share.
+[Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md) for what all types share. The
+[data files explorer](/jfiles/#type=JR) draws this structure and shows
+it in sample JR files.
 
 Offsets in the file are 8 bytes long. The frame size was 4096 in every
 file studied.
@@ -2213,7 +2223,9 @@ all levels.
 J3 and JP are the types that came before J4. They have one structure: a
 header frame, a fixed number of group frames and, after them, frames
 allocated on demand. See [Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md) for
-what all types share.
+what all types share. The data files explorer draws this structure and
+shows it in sample [J3](/jfiles/#type=J3) and [JP](/jfiles/#type=JP)
+files.
 
 JP differs from J3 in three ways. A file offset is 8 bytes long, not 4,
 so a file can be larger than 4 GB. The block is 4096 bytes, not 1024.

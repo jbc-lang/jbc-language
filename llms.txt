@@ -7,7 +7,7 @@
 > differently from TAFC.
 
 Every chapter below is a Markdown file. The whole guide in one file is at
-https://jbc-lang.org/llms-full.txt (616 KB). This is not a Temenos document.
+https://jbc-lang.org/llms-full.txt (617 KB). This is not a Temenos document.
 
 Agent skills for looking jBC up in this guide, and for writing jBC and
 running it with the jbcc compiler, are at

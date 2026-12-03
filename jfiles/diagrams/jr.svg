@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 720" width="980" height="720" role="img" aria-label="Structure of a JR file">
+<title>Structure of a JR file</title>
+<style>
+svg { --text: #302f2d; --muted: #6f6e6b; --line: #6f6e6b; --panel: #fff;
+  --header: #4a4f5c; --header-fill: #e3e5ea; --group: #2b6cd4; --group-fill: #dbe7fa;
+  --overflow: #1f9aa8; --overflow-fill: #d6f0f3; --pointer: #8b53c6; --pointer-fill: #ecdff8;
+  --body: #c9770f; --body-fill: #fbe9cf; --free: #7d8876; --free-fill: #e9ece6;
+  --slot: #8a8985; --slot-fill: #f3f2ef;
+  --size: #bdebe3; --time: #f6d3ea; --key: #ffc37d; --mark: #f7a9a2; --link: #cfdcff; }
+@media (prefers-color-scheme: dark) {
+svg { --text: #e4e1dc; --muted: #a3a09b; --line: #a3a09b; --panel: #252422;
+  --header: #9aa1b3; --header-fill: #383b44; --group: #5a96f0; --group-fill: #1f3357;
+  --overflow: #2aa7b5; --overflow-fill: #173f44; --pointer: #a878e0; --pointer-fill: #3a2a52;
+  --body: #e0962e; --body-fill: #4a3415; --free: #8b9585; --free-fill: #33382f;
+  --slot: #8a8884; --slot-fill: #302f2c;
+  --size: #1d5a52; --time: #6b2f56; --key: #8f4d0d; --mark: #8c2c27; --link: #2b3f7d; }
+}
+text { font: 12px "Helvetica Neue", Helvetica, Arial, sans-serif; fill: var(--text); }
+.title { font-weight: 600; font-size: 13px; }
+.head { font-weight: 600; font-size: 15px; }
+.note { fill: var(--muted); font-size: 11.5px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; }
+.back { fill: var(--panel); }
+.box { stroke-width: 1.5; }
+.wire { fill: none; stroke: var(--line); stroke-width: 1.4; }
+.dash { stroke-dasharray: 5 4; }
+.tip { fill: var(--line); }
+.frame { fill: none; stroke: var(--header); stroke-width: 1.5; stroke-dasharray: 6 4; }
+</style>
+<rect width="100%" height="100%" class="back"/>
+<text x="20" y="28" class="head" text-anchor="start">JR file: a pointer table in the header, and groups that split as they grow</text>
+<rect x="20" y="44" width="740" height="296" rx="8" class="frame"/>
+<text x="34" y="66" class="title" text-anchor="start">Header: frame 0</text>
+<text x="34" y="83" class="note" text-anchor="start">JBC__HSR, frame size, hash method, internal modulos 3/7/19, external modulos 31,</text>
+<text x="34" y="98" class="note" text-anchor="start">out-of-group threshold, free list: first frame and count; end of file</text>
+<text x="600" y="66" class="note" text-anchor="start">pointer table at 0xd8</text>
+<text x="220" y="124" class="note" text-anchor="start">level 0: slot = h1 mod 3</text>
+<rect x="220" y="130" width="100" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="270" y="151" class="title" text-anchor="middle">slot 0</text>
+<rect x="330" y="130" width="100" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="380" y="151" class="title" text-anchor="middle">slot 1</text>
+<rect x="440" y="130" width="100" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="490" y="151" class="title" text-anchor="middle">slot 2</text>
+<text x="150" y="202" class="note" text-anchor="start">level 1: the 7 child slots of slot 1, chosen by h2 mod 7</text>
+<rect x="150" y="208" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="181" y="229" class="title" text-anchor="middle">slot 10</text>
+<rect x="216" y="208" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="247" y="229" class="title" text-anchor="middle">slot 11</text>
+<rect x="282" y="208" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="313" y="229" class="title" text-anchor="middle">slot 12</text>
+<rect x="348" y="208" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="379" y="229" class="title" text-anchor="middle">slot 13</text>
+<rect x="414" y="208" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="445" y="229" class="title" text-anchor="middle">slot 14</text>
+<rect x="480" y="208" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="511" y="229" class="title" text-anchor="middle">slot 15</text>
+<rect x="546" y="208" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="577" y="229" class="title" text-anchor="middle">slot 16</text>
+<polyline points="380,164 380,186" class="wire"/>
+<polygon points="380,186 384,177 376,177" class="tip"/>
+<text x="392" y="181" class="note" text-anchor="start">split: the slot holds the offset of its first child slot</text>
+<text x="330" y="280" class="note" text-anchor="start">level 2: the 19 child slots of slot 14, chosen by h1 mod 19</text>
+<rect x="330" y="286" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="361" y="307" class="title" text-anchor="middle">slot 233</text>
+<rect x="396" y="286" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="427" y="307" class="title" text-anchor="middle">slot 234</text>
+<rect x="462" y="286" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="493" y="307" class="title" text-anchor="middle">slot 235</text>
+<rect x="528" y="286" width="62" height="34" rx="5" class="box dash" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="559" y="307" class="title" text-anchor="middle">…</text>
+<rect x="594" y="286" width="62" height="34" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="625" y="307" class="title" text-anchor="middle">slot 251</text>
+<polyline points="445,242 445,264" class="wire"/>
+<polygon points="445,264 449,255 441,255" class="tip"/>
+<rect x="20" y="392" width="110" height="58" rx="5" class="box" style="fill:var(--group-fill);stroke:var(--group)"/>
+<text x="75" y="412" class="title" text-anchor="middle">Data frame</text>
+<text x="75" y="427" class="note" text-anchor="middle">one group</text>
+<text x="75" y="442" class="note" text-anchor="middle">0xdada</text>
+<polyline points="220,147 75,147 75,392" class="wire"/>
+<polygon points="75,392 79,383 71,383" class="tip"/>
+<rect x="140" y="392" width="110" height="58" rx="5" class="box" style="fill:var(--group-fill);stroke:var(--group)"/>
+<text x="195" y="418.5" class="title" text-anchor="middle">Data frame</text>
+<text x="195" y="433.5" class="note" text-anchor="middle">one group</text>
+<polyline points="181,242 181,392" class="wire"/>
+<polygon points="181,392 185,383 177,383" class="tip"/>
+<rect x="270" y="392" width="110" height="58" rx="5" class="box" style="fill:var(--group-fill);stroke:var(--group)"/>
+<text x="325" y="418.5" class="title" text-anchor="middle">Data frame</text>
+<text x="325" y="433.5" class="note" text-anchor="middle">one group</text>
+<polyline points="361,320 361,356 325,356 325,392" class="wire"/>
+<polygon points="325,392 329,383 321,383" class="tip"/>
+<rect x="400" y="392" width="130" height="58" rx="5" class="box" style="fill:var(--pointer-fill);stroke:var(--pointer)"/>
+<text x="465" y="412" class="title" text-anchor="middle">Pointer frame</text>
+<text x="465" y="427" class="note" text-anchor="middle">level 0, 0xcafe</text>
+<text x="465" y="442" class="note" text-anchor="middle">31 pointers</text>
+<polyline points="427,320 427,356 465,356 465,392" class="wire"/>
+<polygon points="465,392 469,383 461,383" class="tip"/>
+<rect x="630" y="392" width="110" height="58" rx="5" class="box" style="fill:var(--group-fill);stroke:var(--group)"/>
+<text x="685" y="418.5" class="title" text-anchor="middle">Data frame</text>
+<text x="685" y="433.5" class="note" text-anchor="middle">one group</text>
+<polyline points="520,147 685,147 685,392" class="wire"/>
+<polygon points="685,392 689,383 681,383" class="tip"/>
+<text x="540" y="372" class="note" text-anchor="start">a slot of the last level</text>
+<text x="540" y="386" class="note" text-anchor="start">splits into a</text>
+<text x="540" y="400" class="note" text-anchor="start">pointer frame</text>
+<rect x="330" y="500" width="110" height="58" rx="5" class="box" style="fill:var(--group-fill);stroke:var(--group)"/>
+<text x="385" y="526.5" class="title" text-anchor="middle">Data frame</text>
+<text x="385" y="541.5" class="note" text-anchor="middle">child 4</text>
+<rect x="460" y="500" width="130" height="58" rx="5" class="box" style="fill:var(--pointer-fill);stroke:var(--pointer)"/>
+<text x="525" y="520" class="title" text-anchor="middle">Pointer frame</text>
+<text x="525" y="535" class="note" text-anchor="middle">child 17, level 1</text>
+<text x="525" y="550" class="note" text-anchor="middle">31 pointers</text>
+<rect x="610" y="500" width="110" height="58" rx="5" class="box" style="fill:var(--group-fill);stroke:var(--group)"/>
+<text x="665" y="526.5" class="title" text-anchor="middle">Data frame</text>
+<text x="665" y="541.5" class="note" text-anchor="middle">child 30</text>
+<polyline points="465,450 465,474" class="wire"/>
+<polyline points="385,474 665,474" class="wire"/>
+<polyline points="385,474 385,500" class="wire"/>
+<polygon points="385,500 389,491 381,491" class="tip"/>
+<polyline points="525,474 525,500" class="wire"/>
+<polygon points="525,500 529,491 521,491" class="tip"/>
+<polyline points="665,474 665,500" class="wire"/>
+<polygon points="665,500 669,491 661,491" class="tip"/>
+<text x="740" y="470" class="note" text-anchor="start">child = ((h xor rotate_left(</text>
+<text x="740" y="485" class="note" text-anchor="start">0xf0cc55aa, level)) and</text>
+<text x="740" y="500" class="note" text-anchor="start">0x7fffffff) mod 31</text>
+<text x="740" y="520" class="note" text-anchor="start">even levels use h1,</text>
+<text x="740" y="535" class="note" text-anchor="start">odd levels use h2</text>
+<rect x="460" y="606" width="110" height="58" rx="5" class="box" style="fill:var(--group-fill);stroke:var(--group)"/>
+<text x="515" y="632.5" class="title" text-anchor="middle">Data frame</text>
+<text x="515" y="647.5" class="note" text-anchor="middle">one group</text>
+<rect x="590" y="606" width="110" height="58" rx="5" class="box" style="fill:var(--group-fill);stroke:var(--group)"/>
+<text x="645" y="632.5" class="title" text-anchor="middle">Data frame</text>
+<text x="645" y="647.5" class="note" text-anchor="middle">one group</text>
+<polyline points="525,558 525,582" class="wire"/>
+<polyline points="515,582 645,582" class="wire"/>
+<polyline points="515,582 515,606" class="wire"/>
+<polygon points="515,606 519,597 511,597" class="tip"/>
+<polyline points="645,582 645,606" class="wire"/>
+<polygon points="645,606 649,597 641,597" class="tip"/>
+<text x="712" y="630" class="note" text-anchor="start">A group is always one frame.</text>
+<text x="712" y="645" class="note" text-anchor="start">One that outgrows 4072 bytes</text>
+<text x="712" y="660" class="note" text-anchor="start">is split.</text>
+<polyline points="75,450 75,500" class="wire"/>
+<polygon points="75,500 79,491 71,491" class="tip"/>
+<text x="87" y="480" class="note" text-anchor="start">records, one after another</text>
+<rect x="20" y="500" width="75" height="40" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="57.5" y="524" class="title" text-anchor="middle">record</text>
+<rect x="95" y="500" width="75" height="40" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="132.5" y="524" class="title" text-anchor="middle">record</text>
+<rect x="170" y="500" width="75" height="40" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="207.5" y="524" class="title" text-anchor="middle">record</text>
+<rect x="245" y="500" width="55" height="40" rx="5" class="box" style="fill:var(--slot-fill);stroke:var(--slot)"/>
+<text x="272.5" y="524" class="title" text-anchor="middle">…</text>
+<polyline points="132,540 132,572" class="wire"/>
+<polygon points="132,572 136,563 128,563" class="tip"/>
+<text x="144" y="562" class="note" text-anchor="start">a body out of the group</text>
+<rect x="20" y="572" width="70" height="42" rx="5" class="box" style="fill:var(--size);stroke:var(--line)"/>
+<text x="55" y="590.5" class="title" text-anchor="middle">key len</text>
+<text x="55" y="605.5" class="note" text-anchor="middle">+ flag</text>
+<rect x="90" y="572" width="70" height="42" rx="5" class="box" style="fill:var(--size);stroke:var(--line)"/>
+<text x="125" y="597" class="title" text-anchor="middle">body len</text>
+<rect x="160" y="572" width="50" height="42" rx="5" class="box" style="fill:var(--time);stroke:var(--line)"/>
+<text x="185" y="597" class="title" text-anchor="middle">time</text>
+<rect x="210" y="572" width="50" height="42" rx="5" class="box" style="fill:var(--key);stroke:var(--line)"/>
+<text x="235" y="597" class="title" text-anchor="middle">key</text>
+<rect x="260" y="572" width="30" height="42" rx="5" class="box" style="fill:var(--mark);stroke:var(--line)"/>
+<text x="275" y="597" class="title" text-anchor="middle">ff</text>
+<rect x="290" y="572" width="60" height="42" rx="5" class="box" style="fill:var(--link);stroke:var(--line)"/>
+<text x="320" y="590.5" class="title" text-anchor="middle">offset</text>
+<text x="320" y="605.5" class="note" text-anchor="middle">8 bytes</text>
+<rect x="20" y="654" width="100" height="52" rx="5" class="box" style="fill:var(--body-fill);stroke:var(--body)"/>
+<text x="70" y="677.5" class="title" text-anchor="middle">Body frame</text>
+<text x="70" y="692.5" class="note" text-anchor="middle">0xbeef, part 1</text>
+<rect x="140" y="654" width="100" height="52" rx="5" class="box" style="fill:var(--body-fill);stroke:var(--body)"/>
+<text x="190" y="677.5" class="title" text-anchor="middle">Body frame</text>
+<text x="190" y="692.5" class="note" text-anchor="middle">part 2</text>
+<rect x="260" y="654" width="100" height="52" rx="5" class="box" style="fill:var(--body-fill);stroke:var(--body)"/>
+<text x="310" y="677.5" class="title" text-anchor="middle">Body frame</text>
+<text x="310" y="692.5" class="note" text-anchor="middle">the rest</text>
+<polyline points="320,614 320,634 70,634 70,654" class="wire"/>
+<polygon points="70,654 74,645 66,645" class="tip"/>
+<polyline points="120,680 140,680" class="wire"/>
+<polygon points="140,680 131,676 131,684" class="tip"/>
+<polygon points="120,680 129,684 129,676" class="tip"/>
+<polyline points="240,680 260,680" class="wire"/>
+<polygon points="260,680 251,676 251,684" class="tip"/>
+<polygon points="240,680 249,684 249,676" class="tip"/>
+<text x="372" y="676" class="note" text-anchor="start">4072 bytes of the body in each,</text>
+<text x="372" y="691" class="note" text-anchor="start">linked both ways</text>
+<rect x="810" y="130" width="150" height="58" rx="5" class="box" style="fill:var(--free-fill);stroke:var(--free)"/>
+<text x="885" y="156.5" class="title" text-anchor="middle">Free frame</text>
+<text x="885" y="171.5" class="note" text-anchor="middle">0xdead, next free frame</text>
+<rect x="810" y="224" width="150" height="58" rx="5" class="box" style="fill:var(--free-fill);stroke:var(--free)"/>
+<text x="885" y="250.5" class="title" text-anchor="middle">Free frame</text>
+<text x="885" y="265.5" class="note" text-anchor="middle">the last one: next is 0</text>
+<polyline points="760,100 885,100 885,130" class="wire"/>
+<polygon points="885,130 889,121 881,121" class="tip"/>
+<text x="772" y="92" class="note" text-anchor="start">first free frame</text>
+<polyline points="885,188 885,224" class="wire"/>
+<polygon points="885,224 889,215 881,215" class="tip"/>
+<text x="810" y="300" class="note" text-anchor="start">Released frames wait here</text>
+<text x="810" y="315" class="note" text-anchor="start">and are taken first. With</text>
+<text x="810" y="330" class="note" text-anchor="start">none, the file grows by</text>
+<text x="810" y="345" class="note" text-anchor="start">one frame.</text>
+</svg>

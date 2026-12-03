@@ -35,3 +35,9 @@ files and secondary indexes are not described.
 
 See [Reading hashed files with jfiles](https://jbc-lang.org/pages/reading_hashed_files_with_jfiles.md)
 for a command that reads all four types.
+
+The [jBC/jBASE data files explorer](/jfiles/) shows a file of any of the
+four types in the browser: a map of its frames, a block diagram of the
+type, every field of a frame over its bytes, and the path of a key
+lookup from the hash to the record. It offers files made by TAFC as
+samples and can open a file of your own.

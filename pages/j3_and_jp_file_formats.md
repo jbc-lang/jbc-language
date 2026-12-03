@@ -3,7 +3,9 @@
 J3 and JP are the types that came before J4. They have one structure: a
 header frame, a fixed number of group frames and, after them, frames
 allocated on demand. See [Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md) for
-what all types share.
+what all types share. The data files explorer draws this structure and
+shows it in sample [J3](/jfiles/#type=J3) and [JP](/jfiles/#type=JP)
+files.
 
 JP differs from J3 in three ways. A file offset is 8 bytes long, not 4,
 so a file can be larger than 4 GB. The block is 4096 bytes, not 1024.

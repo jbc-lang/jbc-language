@@ -3,7 +3,8 @@
 A J4 file holds a header frame, a fixed number of group frames and,
 after them, frames allocated on demand. A record key is hashed to a
 group. See [Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md) for what all types
-share.
+share. The [data files explorer](/jfiles/#type=J4) draws this structure
+and shows it in sample J4 files.
 
 Offsets in the file are 8 bytes long.
 

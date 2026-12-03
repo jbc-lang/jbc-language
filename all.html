@@ -941,6 +941,7 @@ break-inside: avoid;
 </li><li><strong>Run jBC in your browser</strong> with the <a href="https://online.jbc-lang.org/">jBC Playground</a>.
 </li><li><strong>Edit jBC in VS Code</strong> with the <a href="https://marketplace.visualstudio.com/items?itemName=alexander-demin.jbc-vscode">jBC extension</a>. It highlights jBC programs (.b) and T24 test cases (.tut). <a href="https://github.com/jbc-lang/jbc-vscode">Source code</a>.
 </li><li><strong>Compile jBC natively</strong> with <a href="https://pypi.org/project/jbcc/">jbcc</a>, an MIT-licensed jBC-to-C compiler tested against the T24 R07, R10, R13 and R19 source corpora.
+</li><li><strong>Look inside jBASE data files</strong> with the <a href="/jfiles/">jBC/jBASE data files explorer</a>, which shows the frames, groups and records of J3, JP, J4 and JR files in your browser.
 </li><li><strong>Contribute</strong> through the <a href="https://github.com/jbc-lang/jbc-language">jbc-language</a> repository, which holds the guide's source, grammar and function catalogue.
 </li></ul>
 <p>With uv and a C99 compiler, jbcc builds and runs a program in one command:
@@ -2647,6 +2648,12 @@ break-inside: avoid;
 <p>See <a href="#chapter-reading_hashed_files_with_jfiles">Reading hashed files with jfiles</a>
  for a command that reads all four types.
 </p>
+<p>The <a href="/jfiles/">jBC/jBASE data files explorer</a> shows a file of any of the
+ four types in the browser: a map of its frames, a block diagram of the
+ type, every field of a frame over its bytes, and the path of a key
+ lookup from the hash to the record. It offers files made by TAFC as
+ samples and can open a file of your own.
+</p>
 <h1 id="chapter-reading_hashed_files_with_jfiles">Reading hashed files with jfiles</h1>
 <p>jfiles is a command that reads hashed files without jBASE or TAFC. It
  is an implementation of the formats described in this section, written
@@ -2758,7 +2765,8 @@ break-inside: avoid;
 <p>A J4 file holds a header frame, a fixed number of group frames and,
  after them, frames allocated on demand. A record key is hashed to a
  group. See <a href="#chapter-hashed_file_types">Hashed file types</a> for what all types
- share.
+ share. The <a href="/jfiles/#type=J4">data files explorer</a> draws this structure
+ and shows it in sample J4 files.
 </p>
 <p>Offsets in the file are 8 bytes long.
 </p>
@@ -2831,7 +2839,9 @@ break-inside: avoid;
  header holds a table of pointers to groups. A group is one frame. A
  group that outgrows its frame splits: first into more slots of the
  table, then into pointer frames outside the header. See
- <a href="#chapter-hashed_file_types">Hashed file types</a> for what all types share.
+ <a href="#chapter-hashed_file_types">Hashed file types</a> for what all types share. The
+ <a href="/jfiles/#type=JR">data files explorer</a> draws this structure and shows
+ it in sample JR files.
 </p>
 <p>Offsets in the file are 8 bytes long. The frame size was 4096 in every
  file studied.
@@ -2946,7 +2956,9 @@ break-inside: avoid;
 <p>J3 and JP are the types that came before J4. They have one structure: a
  header frame, a fixed number of group frames and, after them, frames
  allocated on demand. See <a href="#chapter-hashed_file_types">Hashed file types</a> for
- what all types share.
+ what all types share. The data files explorer draws this structure and
+ shows it in sample <a href="/jfiles/#type=J3">J3</a> and <a href="/jfiles/#type=JP">JP</a>
+ files.
 </p>
 <p>JP differs from J3 in three ways. A file offset is 8 bytes long, not 4,
  so a file can be larger than 4 GB. The block is 4096 bytes, not 1024.
@@ -17515,7 +17527,7 @@ break-inside: avoid;
 </p>
 <p>Tuesday, 30 Sep 2014. Another example for <a href="#chapter-@">@</a> function.
 </p>
-<div id="timestamp">Last update: Thu, 03 Dec 2026 01:54 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=all%20chapters%20on%20one%20page%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fall.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20all%20chapters%20on%20one%20page&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fall.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/">Chapters</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
+<div id="timestamp">Last update: Thu, 03 Dec 2026 08:28 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=all%20chapters%20on%20one%20page%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fall.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20all%20chapters%20on%20one%20page&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fall.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/">Chapters</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
 </main>
 </body>
 </html>
