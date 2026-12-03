@@ -1235,6 +1235,578 @@ See the result:
     REC1               REC1                   Field one - up
                                               dated</pre>
 
+# Data file formats
+
+## Hashed file types
+
+A hashed file is one operating system file. TAFC PB201214 creates four
+types of them; [CREATE-FILE](#Create/delete hashed file) takes the
+type as TYPE=J4 and so on, and rejects J2 and J5. The first 8 bytes of a
+file tell its type.
+
+| Type | First 8 bytes | File offsets | Notes |
+|------|---------------|--------------|-------|
+| J4 | JBC__HS4 | 8 bytes | the default type; a fixed number of groups |
+| JR | JBC__HSR | 8 bytes | "resilient"; grows and splits by itself, needs no resizing |
+| J3 | JBC__HS3 | 4 bytes | the type before J4; 1024-byte blocks |
+| JP | JBC__HSP | 8 bytes | J3 with 8-byte offsets and 4096-byte blocks |
+
+A dictionary (the file whose name ends with ]D) is a hashed file of the
+same kind as a data file. A UD file is not a hashed file: it is a folder
+with one operating system file for each record.
+
+The four types share these rules:
+
+- All integers are big-endian and unsigned. Offsets count from the start of the file.
+- The file is a sequence of frames of one size. The first frame holds the header.
+- A record key is hashed to a group. The records of a group follow each other with nothing between them, and are searched in order.
+- A record is a key and a body. The body is a string of bytes: attributes are separated by byte 0xfe, values by 0xfd and subvalues by 0xfc, as described in [@AM (@FM), @VM, @SM, @TM](#@AM_@FM_@VM_@SM_@TM).
+- A record body at or above a size limit set in the header is stored out of its group, in frames of its own, and the group keeps only an offset to it.
+- Frames that are no longer used go to a list of free frames and are taken from it before the file grows.
+- Bytes after the used part of a frame are not cleared. They hold whatever was there before and mean nothing.
+
+The chapters that follow describe each type as TAFC PB201214 writes it
+on x86-64 Linux. The descriptions were checked against files made by
+TAFC under scripted writes, deletes and clears: a reader built from them
+lists every such file in the order of SELECT, and for J4 and JR a writer
+built from them produces the same bytes as TAFC. Record locks, encrypted
+files and secondary indexes are not described.
+
+See [Reading hashed files with jfiles](#Reading hashed files with jfiles)
+for a command that reads all four types.
+
+## Reading hashed files with jfiles
+
+jfiles is a command that reads hashed files without jBASE or TAFC. It
+is an implementation of the formats described in this section, written
+in Python, and is published at
+[pypi.org/project/jfiles](https://pypi.org/project/jfiles/). It takes
+the file type from the first 8 bytes of the file, so the same command
+works for J3, J4, JP and JR files and for dictionaries.
+
+With [uv](https://docs.astral.sh/uv/) installed nothing else has to be
+set up: uvx downloads jfiles and runs it.
+
+### COMMAND SYNTAX
+
+<pre>
+    uvx jfiles show FILE [KEY ...]
+    uvx jfiles keys FILE
+    uvx jfiles get FILE KEY
+    uvx jfiles dump FILE
+    uvx jfiles stat FILE</pre>
+
+### SYNTAX ELEMENTS
+
+| Command | Output |
+|---------|--------|
+| show | records as trees of attributes, values and subvalues; all records, or the ones with the given keys |
+| keys | the record keys, one on a line, in the order of SELECT |
+| get | one record body as it is stored, with its marks |
+| dump | every record on a line: the key in hexadecimal, the body length, the body in hexadecimal |
+| stat | the file type and the parameters in its header |
+
+### NOTES
+
+jfiles only reads. It takes no locks, so do not read a file while jBASE
+is writing to it: copy the file first.
+
+The exit status is 0 on success, 1 when a record or a file is not found
+or the file is not a hashed file, and 2 for a wrong command line.
+
+Keys and bodies are printed as UTF-8 when they are valid UTF-8 and as
+Latin-1 otherwise. Bytes that cannot be printed are shown as \xNN.
+
+### EXAMPLE
+
+A J4 file with two records. REC1 has three attributes. REC2 has two
+values in attribute 2, and two values of three subvalues each in
+attribute 3:
+
+<pre>
+    uvx jfiles stat F.SAMPLE
+    &nbsp;
+    type=J4 frame=4096 secondary=8192 groups=101 hash=5 flags=0x0 free=0</pre>
+
+<pre>
+    uvx jfiles keys F.SAMPLE
+    &nbsp;
+    REC1
+    REC2</pre>
+
+show numbers the parts of a record as jBC does: the line 3.2.1 is
+REC2&lt;3,2,1&gt;.
+
+<pre>
+    uvx jfiles show F.SAMPLE
+    &nbsp;
+    REC1  (31 bytes)
+      1: Field one
+      2: Field two
+      3: Field three
+    REC2  (40 bytes)
+      1: Smith
+      2:
+        2.1: London
+        2.2: Paris
+      3:
+        3.1:
+          3.1.1: 2024
+          3.1.2: 01
+          3.1.3: 15
+        3.2:
+          3.2.1: 2025
+          3.2.2: 06
+          3.2.3: 30</pre>
+
+One record by its key:
+
+<pre>
+    uvx jfiles show F.SAMPLE REC1
+    &nbsp;
+    REC1  (31 bytes)
+      1: Field one
+      2: Field two
+      3: Field three</pre>
+
+dump prints a record on a line: the key in hexadecimal, the body length
+and the body in hexadecimal, where the marks can be seen. Here it is
+REC1, with fe between its attributes:
+
+<pre>
+    uvx jfiles dump F.SAMPLE | head -1
+    &nbsp;
+    52454331 31 4669656c64206f6e65fe4669656c642074776ffe4669656c64207468726565</pre>
+
+A record body can be saved to a file as it is stored:
+
+<pre>
+    uvx jfiles get F.SAMPLE REC1 > REC1.bin</pre>
+
+The same reader can be used from a Python program. Keys and bodies are
+bytes:
+
+<pre>
+    import jfiles
+    &nbsp;
+    file = jfiles.open('F.SAMPLE')
+    for key, body in file.records():
+        print(key, body.split(b'\xfe'))
+    print(file.read(b'REC1'))</pre>
+
+## J4 file format
+
+A J4 file holds a header frame, a fixed number of group frames and,
+after them, frames allocated on demand. A record key is hashed to a
+group. See [Hashed file types](#Hashed file types) for what all types
+share.
+
+Offsets in the file are 8 bytes long.
+
+### HEADER
+
+The header is 0x98 bytes at offset 0. The rest of the first frame is
+zero.
+
+| Offset | Size | Holds |
+|--------|------|-------|
+| 0x00 | 8 | JBC__HS4 |
+| 0x08 | 4 | frame size in bytes |
+| 0x0c | 4 | secondary record size: a record body of this length or more is stored out of its group |
+| 0x10 | 4 | number of groups (the modulo) |
+| 0x14 | 4 | 1 |
+| 0x18 | 8 | creation time, seconds since 1970 |
+| 0x20 | 4 | hash method |
+| 0x24 | 4 | flags given at creation |
+| 0x28 | 8 | offset of group 0, equal to the frame size |
+| 0x30 | 8 | offset of the first free frame, or 0 |
+| 0x38 | 4 | number of free frames |
+| 0x3c | 8 | end of the file: where the next new frame goes, or 0 if none was allocated yet |
+| 0x54 | 64 | resize parameters for jrestore, a C string |
+
+[CREATE-FILE](#Create/delete hashed file) name
+modulo,separation,secondary sets the fields as follows:
+
+- Frame size is the separation times 4096. Separation is 1 if not given.
+- The number of groups is the modulo with its lowest bit set: an even modulo becomes the next odd number.
+- Secondary record size is the frame size times "secondary", and at least 32. "secondary" is 2 if not given.
+- The hash method is 5.
+
+### FRAMES AND CHAINS
+
+Every frame other than the header starts with a frame header of 0x34
+bytes. The rest of the frame is its payload.
+
+| Offset | Size | Holds |
+|--------|------|-------|
+| 0x00 | 8 | offset of the next frame of the chain, or 0 |
+| 0x08 | 4 | number of frames after this one in the chain |
+| 0x0c | 8 | offset of the previous frame, or 0 |
+| 0x14 | 4 | number of frames before this one |
+| 0x18 | 8 | offset of the first frame of the chain |
+| 0x20 | 4 | sequence number, one more each time the chain is written |
+| 0x24 | 8 | time of the last write |
+| 0x2c | 4 | flags; bit 0 is set by every write after creation |
+| 0x30 | 4 | payload bytes used in this frame |
+
+A chain is a first frame and the frames linked from it. It stores one
+string of bytes: the payloads in chain order. Every frame but the last
+is full. There are two kinds of chain:
+
+- A group. The first frame of group n is at the offset of group 0 plus n times the frame size. Its other frames are allocated.
+- A record body out of its group. All its frames are allocated.
+
+In every frame after the first the sequence number equals the one in
+the first frame, and the previous frame field names the frame before
+it. A reader that finds anything else reports error 2007.
+
+A write rewrites all frames of the chain with a new sequence number and
+time. A chain that grew takes new frames, and a chain that shrank gives
+its last frames to the free list.
+
+### RECORDS
+
+| Offset | Size | Holds |
+|--------|------|-------|
+| 0x00 | 4 | key length in the low 28 bits |
+| 0x04 | 4 | body length |
+| 0x08 | 8 | time of the last write |
+| 0x10 | key length | the key |
+|  | 1 | 0xff |
+
+What follows depends on the body length:
+
+- Less than the secondary record size: the body, then one more 0xff. The record takes key length + body length + 18 bytes.
+- Otherwise: the 8-byte offset of the chain that holds the body. The record takes key length + 25 bytes.
+
+Reading a group stops when 16 bytes or fewer remain.
+
+### HASHING
+
+The group of a key is the hash of the key modulo the number of groups.
+The hash is computed from the bytes c of the key, in a 64-bit number h,
+by the hash method in the header:
+
+| Method | Start | Step for each byte | Result |
+|--------|-------|--------------------|--------|
+| 0, 1, 7 and above | 0 | h = h x 16 + c | low 31 bits |
+| 2 | 0 | h = h x 16 + c; then t = h AND 0xf0000000 and, if t is not 0, h = h XOR t XOR (t shifted right by 24) | low 31 bits |
+| 3 | 0 | h = h x 10 + c | low 32 bits |
+| 4 | 0 | h = (h x 10 + c) AND 0x7fffffff | h |
+| 5 | 0x14a24a5 | h = (h XOR c) x 0x1000193 | low 31 bits |
+| 6 | 0x811c9dc5 | h = (h XOR c) x 0x1000193 | low 31 bits |
+
+For an empty key methods 5 and 6 give 0x14a24a5 and 0x11c9dc5, and the
+others give 0.
+
+### FREE FRAMES
+
+The header keeps a stack of free frames. A released frame gets the
+offset of the previous head in its first 8 bytes and becomes the head.
+A new frame is the head of the stack if there is one; otherwise it goes
+at the end of the file.
+
+### NOTES
+
+A write removes the old record of the key, if any, and adds the new one
+at the end of the group, so a rewritten record moves to the end.
+
+SELECT returns the records by group number, and within a group in the
+order they are stored.
+
+## JR file format
+
+A JR file starts as a header frame and grows one frame at a time. The
+header holds a table of pointers to groups. A group is one frame. A
+group that outgrows its frame splits: first into more slots of the
+table, then into pointer frames outside the header. See
+[Hashed file types](#Hashed file types) for what all types share.
+
+Offsets in the file are 8 bytes long. The frame size was 4096 in every
+file studied.
+
+### HEADER
+
+The header is the first frame.
+
+| Offset | Size | Holds |
+|--------|------|-------|
+| 0x00 | 8 | JBC__HSR |
+| 0x08 | 4 | frame size (FRAMESIZE, 4096 if not given) |
+| 0x0c | 4 | out-of-group limit (SECSIZE, half a frame if not given, at least 32): a record body of this length or more is stored out of its group |
+| 0x10 | 4 | first internal modulo |
+| 0x14 | 4 | revision level, 2 |
+| 0x18 | 4 | creation time, seconds since 1970 |
+| 0x1c | 4 | hash method, 5 if not given |
+| 0x20 | 4 | flags, 0x240 if not given; bit 0x200 is secure updates (SECURE) |
+| 0x24 | 8 | frame size again |
+| 0x2c | 8 | offset of the first free frame, or 0 |
+| 0x34 | 4 | number of free frames |
+| 0x38 | 8 | end of the file after the last frame added |
+| 0x40 | 4 | second internal modulo, or 0 |
+| 0x84 | 2 x 32 | external modulos, a list ended by 0 |
+| 0xc4 | 4 | third internal modulo, or 0 |
+| 0xc8 | 4 | minimum split level (MINSPLIT, 0 if not given) |
+| 0xcc | 4 | deallocation mode (DEALLOCATE): 0, 1 for D, 3 for P |
+| 0xd8 | 8 x 485 | the pointer table |
+
+The internal modulos come from the INTMODS qualifier of
+[CREATE-FILE](#Create/delete hashed file) (3,7,19 if not given) and the
+external ones from EXTMODS (31 if not given). jstat shows them as
+"Internal Modulo = 3/7/19" and "External Modulo = 31".
+
+A new file is the header alone, 4096 bytes, with an empty table.
+
+### THE POINTER TABLE
+
+With internal modulos m0, m1 and m2 the table has three levels:
+
+| Level | Number of slots | First slot |
+|-------|-----------------|------------|
+| 0 | m0 | 0 |
+| 1 | m0 x m1 | m0 |
+| 2 | m0 x m1 x m2 | m0 + m0 x m1 |
+
+The children of slot s of level 0 are the m1 slots that start at slot
+m0 + m1 x s. The children of slot s of level 1 are the m2 slots that
+start at slot m0 + m0 x m1 + m2 x (s - m0). A file with fewer internal
+modulos has fewer levels.
+
+A slot holds one of:
+
+- 0: there is no group yet.
+- An offset of 0x1000 or more: the frame of the group.
+- An offset below 0x1000: the group was split, and this is the offset, in the header, of the slot of its first child.
+
+### FRAMES
+
+Every frame other than the header starts with a frame header of 0x18
+bytes.
+
+| Offset | Size | Holds |
+|--------|------|-------|
+| 0x00 | 2 | frame type |
+| 0x02 | 2 | data frame: bytes used. Pointer frame: number of children |
+| 0x04 | 2 | index of the frame in its parent |
+| 0x06 | 2 | level |
+| 0x08 | 8 | offset of the pointer that leads to this frame |
+| 0x10 | 8 | next frame, for body frames and free frames |
+
+The frame types are:
+
+| Frame type | Frame |
+|------------|-------|
+| 0xdada | data frame: the records of one group, from offset 0x18 |
+| 0xcafe | pointer frame: one 8-byte offset for each child, from offset 0x18 |
+| 0xbeef | body frame: a part of a record body stored out of its group |
+| 0xdead | free frame |
+
+A group never continues in another frame: a group of more than 4072
+bytes is split.
+
+For a data frame and a pointer frame the index, the level and the
+parent offset are checked on every read, and a mismatch is error 2007:
+
+- A frame under the header has the index of its slot among the slots of its level, and the offset of the slot as its parent. Its level is the table level, except that a frame of the last table level has level 0.
+- A frame under a pointer frame has its index in that frame, a level one higher than that frame, and the offset of its pointer as its parent.
+
+### HASHING
+
+A key has two hashes: h1 by the hash method in the header and h2 by
+method 6. The methods are described in
+[J4 file format](#J4 file format). Even levels use h1 and odd levels
+use h2.
+
+In the table, the index at a level is the hash modulo the internal
+modulo of that level.
+
+In a pointer frame of level L the index is
+
+<pre>
+    ((h XOR rotate_left(0xf0cc55aa, L)) AND 0x7fffffff) MOD m</pre>
+
+where the rotation is on 32 bits and m is the external modulo of level
+L. When there are fewer external modulos than levels, the last one is
+used for the levels that have none.
+
+To find the group of a key, start at level 0 and follow table slots
+while they hold an offset below 0x1000. Then follow pointer frames
+until a data frame or an offset of 0 is reached.
+
+### RECORDS
+
+| Offset | Size | Holds |
+|--------|------|-------|
+| 0x00 | 4 | key length in the low 16 bits; bit 0x10000 is set when the body is out of the group |
+| 0x04 | 4 | body length |
+| 0x08 | 4 | time of the write, seconds since 1970 |
+| 0x0c | key length | the key |
+|  | 1 | 0xff |
+
+Then comes the body followed by one more 0xff (the record takes key
+length + body length + 14 bytes), or the 8-byte offset of the first
+body frame (key length + 21 bytes). A key is at most 65535 bytes long.
+Reading a group stops when 12 bytes or fewer remain.
+
+A body out of the group is stored in a chain of body frames, 4072 bytes
+in each. In a body frame the field at 0x04 is the number of frames after
+it, the field at 0x06 is its number in the chain from 0, the field at
+0x08 is the previous frame and the field at 0x10 is the next frame. The
+field at 0x02 means nothing in a body frame.
+
+### NOTES
+
+A write removes the old record of the key, if any, and adds the new one
+at the end of the group. A group that no longer fits in a frame is
+split: its records are dealt out to children by the hash of the next
+level, in the order they had.
+
+- If the group's pointer is a table slot that has child slots, the children go there, the slot gets the offset of its first child slot, and the old frame is released.
+- Otherwise the group's frame becomes a pointer frame that holds the offsets of the children.
+
+A group under the table that loses all its records keeps its frame,
+with 0 bytes used. What happens to an emptied group under a pointer
+frame depends on the deallocation mode: with mode 0 it keeps its frame
+too; with mode 1 or 3 the frame is released and its pointer is set to
+0; with mode 3 a pointer frame left with no children is released as
+well.
+
+A released frame is written as zeroes with type 0xdead and the offset of
+the previous head of the free list at 0x10.
+
+SELECT returns the groups in table order, depth first: the children of
+a split slot come in place of the slot, and the children of a pointer
+frame come in index order. Within a group the records come in the order
+they are stored.
+
+Not described: secure updates (flag 0x200), preallocation with MINSPLIT,
+frame sizes other than 4096 and revision 1 files, which use one hash for
+all levels.
+
+## J3 and JP file formats
+
+J3 and JP are the types that came before J4. They have one structure: a
+header frame, a fixed number of group frames and, after them, frames
+allocated on demand. See [Hashed file types](#Hashed file types) for
+what all types share.
+
+JP differs from J3 in three ways. A file offset is 8 bytes long, not 4,
+so a file can be larger than 4 GB. The block is 4096 bytes, not 1024.
+The first frame of a group carries a size hint.
+
+Below, P is the size of a file offset: 4 in J3 and 8 in JP.
+
+### HEADER
+
+The header is 0x78 bytes in J3 and 0x84 bytes in JP, at offset 0. The
+rest of the first frame is zero.
+
+| J3 offset | JP offset | Size | Holds |
+|-----------|-----------|------|-------|
+| 0x00 | 0x00 | 8 | JBC__HS3 in a J3 file; in a JP file the last character is P |
+| 0x08 | 0x08 | 4 | frame size in bytes |
+| 0x0c | 0x0c | 4 | secondary record size: a record body of this length or more is stored out of its group |
+| 0x10 | 0x10 | 4 | number of groups (the modulo) |
+| 0x14 | 0x14 | 4 | 1 in J3, 3 in JP |
+| 0x18 | 0x18 | 4 | creation time, seconds since 1970 |
+| 0x1c | 0x1c | 4 | hash method |
+| 0x20 | 0x20 | 4 | flags given at creation: 0x20 in a J3 file and 0x40 in a JP file made by [CREATE-FILE](#Create/delete hashed file) |
+| 0x24 | 0x24 | P | offset of group 0, equal to the frame size |
+| 0x28 | 0x2c | P | offset of the first free frame, or 0 |
+| 0x2c | 0x34 | 4 | number of free frames |
+| 0x30 | 0x38 | P | end of the file: where the next new frame goes |
+
+[CREATE-FILE](#Create/delete hashed file) name
+modulo,separation,secondary sets the fields as follows:
+
+- Frame size is the separation times the block size: 1024 in J3 and 4096 in JP. Separation is 1 if not given. JP accepts a separation up to 8.
+- The number of groups is the modulo with its lowest bit set: an even modulo becomes the next odd number.
+- Secondary record size is the frame size times "secondary", and at least 32. "secondary" is 2 if not given.
+- The hash method is 5.
+
+### FRAMES
+
+Every frame other than the header starts with the offsets of the next
+and the previous frame of its chain and a frame type. The rest of the
+frame header depends on the type.
+
+| Offset | Size | Frame types | Holds |
+|--------|------|-------------|-------|
+| 0 | P | all | offset of the next frame of the chain, or 0 |
+| P | P | all | offset of the previous frame, or 0 |
+| 2P | 4 | all | frame type |
+| 2P + 4 | 4 | 1, 2 | bytes used in this frame, the frame header included |
+| 2P + 8 | 4 | 1, 2 | sequence number of the group |
+| 2P + 12 | 4 | 1 | a time; the creation time in a new file |
+| 2P + 16 | 4 | 1 | number of records in the group whose body is out of the group |
+
+The frame types are:
+
+| Frame type | Frame | Header size | In J3 | In JP |
+|------------|-------|-------------|-------|-------|
+| 1 | first frame of a group | 2P + 20 | 0x1c | 0x24 |
+| 2 | overflow frame of a group | 2P + 12 | 0x14 | 0x1c |
+| 3 | frame of a record body out of its group | 2P + 4 | 0x0c | 0x14 |
+| 4 | free frame | 2P + 4 | 0x0c | 0x14 |
+
+In the first frame of a JP group the "bytes used" field holds two
+numbers. The low 16 bits are the bytes used. The high 16 bits are a
+hint for the reader: how many frames of memory to set aside for the
+group. It is 0 for a group of one frame, and a reader can ignore it.
+
+### GROUPS
+
+The first frame of group n is at the offset of group 0 plus n times the
+frame size. It has type 1 and no previous frame. When the group does
+not fit in one frame, the first frame is full and points to a chain of
+frames of type 2. Each of them points back to the frame before it and
+repeats the sequence number of the first frame. A reader that finds
+anything else reports error 2007.
+
+The data of a group is the used bytes of its frames after their
+headers, in chain order.
+
+A new group has sequence number 0. Every write, delete and clear of the
+group adds 1.
+
+### RECORDS
+
+| Offset | Size | Holds |
+|--------|------|-------|
+| 0x00 | 4 | key length in the low 16 bits; bit 0x10000 is set when the body is out of the group |
+| 0x04 | 4 | body length |
+| 0x08 | 4 | time of the write, seconds since 1970 |
+| 0x0c | key length | the key |
+|  | 1 | 0xff |
+
+When the body length is less than the secondary record size, the body
+follows, and then one more 0xff. Such a record takes key length + body
+length + 14 bytes.
+
+Otherwise an offset of P bytes follows: the first frame of the chain
+that holds the body. Such a record takes key length + 13 + P bytes. A
+key is at most 65535 bytes long.
+
+The body is stored in a chain of frames of type 3. Each frame gives the
+frame size less 2P + 4 bytes of the body. The first frame has no
+previous frame and the last has no next frame. The frames of a chain
+need not be in file order.
+
+### NOTES
+
+The group of a key is the hash of the key modulo the number of groups,
+with the hash methods of [J4 file format](#J4 file format).
+
+Free frames form a list. The header holds the offset of the first one
+and their number. A free frame has type 4 and the offset of the next
+free frame in its first P bytes.
+
+SELECT returns the records by group number, and within a group in the
+order they are stored.
+
+How a write lays out a group and in which order it takes frames from
+the free list is not described.
+
 # System ("@") variables
 
 ## @AM (@FM), @VM, @SM, @TM
@@ -18318,6 +18890,8 @@ variable.
 ## Change history
 
 <a name="Change_history"/>
+
+03 Dec 2026. Added the section on data file formats; see [Hashed file types](#Hashed file types), [Reading hashed files with jfiles](#Reading hashed files with jfiles), [J4 file format](#J4 file format), [JR file format](#JR file format), [J3 and JP file formats](#J3 and JP file formats).
 
 27 Nov 2026. Checked against TAFC PB201214; see [FMT](#FMT), [ISCNTRL](#ISCNTRL), [LOCALDATE](#LOCALDATE), [LOCATE](#LOCATE), [OCONV](#OCONV), [TIMEDIFF](#TIMEDIFF).
 
