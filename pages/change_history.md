@@ -1,5 +1,7 @@
 # Change history
 
+03 Dec 2026. Added the section on data file formats; see [Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md), [Reading hashed files with jfiles](https://jbc-lang.org/pages/reading_hashed_files_with_jfiles.md), [J4 file format](https://jbc-lang.org/pages/j4_file_format.md), [JR file format](https://jbc-lang.org/pages/jr_file_format.md), [J3 and JP file formats](https://jbc-lang.org/pages/j3_and_jp_file_formats.md).
+
 27 Nov 2026. Checked against TAFC PB201214; see [FMT](https://jbc-lang.org/pages/fmt.md), [ISCNTRL](https://jbc-lang.org/pages/iscntrl.md), [LOCALDATE](https://jbc-lang.org/pages/localdate.md), [LOCATE](https://jbc-lang.org/pages/locate.md), [OCONV](https://jbc-lang.org/pages/oconv.md), [TIMEDIFF](https://jbc-lang.org/pages/timediff.md).
 
 02 Feb 2024. Groundhog Day :) TAFJ R23 strikes again; see [SENTENCE](https://jbc-lang.org/pages/sentence.md), [OSBREAD](https://jbc-lang.org/pages/osbread.md).

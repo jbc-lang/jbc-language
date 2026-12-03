@@ -7,7 +7,7 @@
 > differently from TAFC.
 
 Every chapter below is a Markdown file. The whole guide in one file is at
-https://jbc-lang.org/llms-full.txt (593 KB). This is not a Temenos document.
+https://jbc-lang.org/llms-full.txt (616 KB). This is not a Temenos document.
 
 Agent skills for looking jBC up in this guide, and for writing jBC and
 running it with the jbcc compiler, are at
@@ -69,6 +69,14 @@ https://github.com/jbc-lang/jbc-skills.
 - [Adding dictionary items](https://jbc-lang.org/pages/adding_dictionary_items.md): Add a dictionary item to assign the name to a field
 - [Change of size and format, statistics, properties](https://jbc-lang.org/pages/change_of_size_and_format_statistics_properties.md): See file statistics
 - [UD type](https://jbc-lang.org/pages/ud_type.md): Folders are also treated like data files (type UD); flat files in them - like records
+
+## Data file formats
+
+- [Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md): A hashed file is one operating system file
+- [Reading hashed files with jfiles](https://jbc-lang.org/pages/reading_hashed_files_with_jfiles.md): jfiles is a command that reads hashed files without jBASE or TAFC
+- [J4 file format](https://jbc-lang.org/pages/j4_file_format.md): A J4 file holds a header frame, a fixed number of group frames and, after them, frames allocated on demand
+- [JR file format](https://jbc-lang.org/pages/jr_file_format.md): A JR file starts as a header frame and grows one frame at a time
+- [J3 and JP file formats](https://jbc-lang.org/pages/j3_and_jp_file_formats.md): J3 and JP are the types that came before J4
 
 ## System ("@") variables
 
@@ -447,4 +455,4 @@ https://github.com/jbc-lang/jbc-skills.
 - [Introduction to embedded SQL](https://jbc-lang.org/pages/introduction_to_embedded_sql.md): The name "SQL" is an abbreviation for "Structured Query Language"
 - [EMBEDDED SQL COMPILER OPTION](https://jbc-lang.org/pages/embedded_sql_compiler_option.md): In order to compile jBC programs containing Embedded SQL statements the TAFC compiler option "Jq" must be invoked with the jBC compiler...
 - [TROUBLESHOOTING](https://jbc-lang.org/pages/troubleshooting.md): When attempting to compile a program with Embedded SQL and you get an error along the lines of
-- [Change history](https://jbc-lang.org/pages/change_history.md): 27 Nov 2026
+- [Change history](https://jbc-lang.org/pages/change_history.md): 03 Dec 2026

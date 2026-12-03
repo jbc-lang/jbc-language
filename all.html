@@ -539,6 +539,13 @@ break-inside: avoid;
 <li><a href="#chapter-change_of_size_and_format_statistics_properties">Change of size and format, statistics, properties</a></li>
 <li><a href="#chapter-ud_type">UD type</a></li>
 </ul>
+<h2>Data file formats</h2>
+<ul><li><a href="#chapter-hashed_file_types">Hashed file types</a></li>
+<li><a href="#chapter-reading_hashed_files_with_jfiles">Reading hashed files with jfiles</a></li>
+<li><a href="#chapter-j4_file_format">J4 file format</a></li>
+<li><a href="#chapter-jr_file_format">JR file format</a></li>
+<li><a href="#chapter-j3_and_jp_file_formats">J3 and JP file formats</a></li>
+</ul>
 <h2>System ("@") variables</h2>
 <ul><li><a href="#chapter-@am_@fm_@vm_@sm_@tm">@AM (@FM), @VM, @SM, @TM</a></li>
 <li><a href="#chapter-@callstack">@CALLSTACK</a></li>
@@ -2607,6 +2614,415 @@ break-inside: avoid;
      &nbsp;
      REC1               REC1                   Field one - up
                                                dated</pre>
+</p>
+<h1 id="chapter-data_file_formats" class="group">Data file formats</h1>
+<h1 id="chapter-hashed_file_types">Hashed file types</h1>
+<p>A hashed file is one operating system file. TAFC PB201214 creates four
+ types of them; <a href="#chapter-create_delete_hashed_file">CREATE-FILE</a> takes the
+ type as TYPE=J4 and so on, and rejects J2 and J5. The first 8 bytes of a
+ file tell its type.
+</p>
+<table><tr><th>Type</th><th>First 8 bytes</th><th>File offsets</th><th>Notes</th></tr><tr><td>J4</td><td>JBC__HS4</td><td>8 bytes</td><td>the default type; a fixed number of groups</td></tr><tr><td>JR</td><td>JBC__HSR</td><td>8 bytes</td><td>"resilient"; grows and splits by itself, needs no resizing</td></tr><tr><td>J3</td><td>JBC__HS3</td><td>4 bytes</td><td>the type before J4; 1024-byte blocks</td></tr><tr><td>JP</td><td>JBC__HSP</td><td>8 bytes</td><td>J3 with 8-byte offsets and 4096-byte blocks</td></tr></table>
+<p>A dictionary (the file whose name ends with ]D) is a hashed file of the
+ same kind as a data file. A UD file is not a hashed file: it is a folder
+ with one operating system file for each record.
+</p>
+<p>The four types share these rules:
+</p>
+<ul><li>All integers are big-endian and unsigned. Offsets count from the start of the file.
+</li><li>The file is a sequence of frames of one size. The first frame holds the header.
+</li><li>A record key is hashed to a group. The records of a group follow each other with nothing between them, and are searched in order.
+</li><li>A record is a key and a body. The body is a string of bytes: attributes are separated by byte 0xfe, values by 0xfd and subvalues by 0xfc, as described in <a href="#chapter-@am_@fm_@vm_@sm_@tm">@AM (@FM), @VM, @SM, @TM</a>.
+</li><li>A record body at or above a size limit set in the header is stored out of its group, in frames of its own, and the group keeps only an offset to it.
+</li><li>Frames that are no longer used go to a list of free frames and are taken from it before the file grows.
+</li><li>Bytes after the used part of a frame are not cleared. They hold whatever was there before and mean nothing.
+</li></ul>
+<p>The chapters that follow describe each type as TAFC PB201214 writes it
+ on x86-64 Linux. The descriptions were checked against files made by
+ TAFC under scripted writes, deletes and clears: a reader built from them
+ lists every such file in the order of SELECT, and for J4 and JR a writer
+ built from them produces the same bytes as TAFC. Record locks, encrypted
+ files and secondary indexes are not described.
+</p>
+<p>See <a href="#chapter-reading_hashed_files_with_jfiles">Reading hashed files with jfiles</a>
+ for a command that reads all four types.
+</p>
+<h1 id="chapter-reading_hashed_files_with_jfiles">Reading hashed files with jfiles</h1>
+<p>jfiles is a command that reads hashed files without jBASE or TAFC. It
+ is an implementation of the formats described in this section, written
+ in Python, and is published at
+ <a href="https://pypi.org/project/jfiles/">pypi.org/project/jfiles</a>. It takes
+ the file type from the first 8 bytes of the file, so the same command
+ works for J3, J4, JP and JR files and for dictionaries.
+</p>
+<p>With <a href="https://docs.astral.sh/uv/">uv</a> installed nothing else has to be
+ set up: uvx downloads jfiles and runs it.
+</p>
+<h2>COMMAND SYNTAX</h2>
+<p><pre>
+     uvx jfiles show FILE [KEY ...]
+     uvx jfiles keys FILE
+     uvx jfiles get FILE KEY
+     uvx jfiles dump FILE
+     uvx jfiles stat FILE</pre>
+</p>
+<h2>SYNTAX ELEMENTS</h2>
+<table><tr><th>Command</th><th>Output</th></tr><tr><td>show</td><td>records as trees of attributes, values and subvalues; all records, or the ones with the given keys</td></tr><tr><td>keys</td><td>the record keys, one on a line, in the order of SELECT</td></tr><tr><td>get</td><td>one record body as it is stored, with its marks</td></tr><tr><td>dump</td><td>every record on a line: the key in hexadecimal, the body length, the body in hexadecimal</td></tr><tr><td>stat</td><td>the file type and the parameters in its header</td></tr></table>
+<h2>NOTES</h2>
+<p>jfiles only reads. It takes no locks, so do not read a file while jBASE
+ is writing to it: copy the file first.
+</p>
+<p>The exit status is 0 on success, 1 when a record or a file is not found
+ or the file is not a hashed file, and 2 for a wrong command line.
+</p>
+<p>Keys and bodies are printed as UTF-8 when they are valid UTF-8 and as
+ Latin-1 otherwise. Bytes that cannot be printed are shown as \xNN.
+</p>
+<h2>EXAMPLE</h2>
+<p>A J4 file with two records. REC1 has three attributes. REC2 has two
+ values in attribute 2, and two values of three subvalues each in
+ attribute 3:
+</p>
+<p><pre>
+     uvx jfiles stat F.SAMPLE
+     &nbsp;
+     type=J4 frame=4096 secondary=8192 groups=101 hash=5 flags=0x0 free=0</pre>
+</p>
+<p><pre>
+     uvx jfiles keys F.SAMPLE
+     &nbsp;
+     REC1
+     REC2</pre>
+</p>
+<p>show numbers the parts of a record as jBC does: the line 3.2.1 is
+ REC2&lt;3,2,1&gt;.
+</p>
+<p><pre>
+     uvx jfiles show F.SAMPLE
+     &nbsp;
+     REC1  (31 bytes)
+       1: Field one
+       2: Field two
+       3: Field three
+     REC2  (40 bytes)
+       1: Smith
+       2:
+         2.1: London
+         2.2: Paris
+       3:
+         3.1:
+           3.1.1: 2024
+           3.1.2: 01
+           3.1.3: 15
+         3.2:
+           3.2.1: 2025
+           3.2.2: 06
+           3.2.3: 30</pre>
+</p>
+<p>One record by its key:
+</p>
+<p><pre>
+     uvx jfiles show F.SAMPLE REC1
+     &nbsp;
+     REC1  (31 bytes)
+       1: Field one
+       2: Field two
+       3: Field three</pre>
+</p>
+<p>dump prints a record on a line: the key in hexadecimal, the body length
+ and the body in hexadecimal, where the marks can be seen. Here it is
+ REC1, with fe between its attributes:
+</p>
+<p><pre>
+     uvx jfiles dump F.SAMPLE | head -1
+     &nbsp;
+     52454331 31 4669656c64206f6e65fe4669656c642074776ffe4669656c64207468726565</pre>
+</p>
+<p>A record body can be saved to a file as it is stored:
+</p>
+<p><pre>
+     uvx jfiles get F.SAMPLE REC1 > REC1.bin</pre>
+</p>
+<p>The same reader can be used from a Python program. Keys and bodies are
+ bytes:
+</p>
+<p><pre>
+     import jfiles
+     &nbsp;
+     file = jfiles.open('F.SAMPLE')
+     for key, body in file.records():
+         print(key, body.split(b'\xfe'))
+     print(file.read(b'REC1'))</pre>
+</p>
+<h1 id="chapter-j4_file_format">J4 file format</h1>
+<p>A J4 file holds a header frame, a fixed number of group frames and,
+ after them, frames allocated on demand. A record key is hashed to a
+ group. See <a href="#chapter-hashed_file_types">Hashed file types</a> for what all types
+ share.
+</p>
+<p>Offsets in the file are 8 bytes long.
+</p>
+<h2>HEADER</h2>
+<p>The header is 0x98 bytes at offset 0. The rest of the first frame is
+ zero.
+</p>
+<table><tr><th>Offset</th><th>Size</th><th>Holds</th></tr><tr><td>0x00</td><td>8</td><td>JBC__HS4</td></tr><tr><td>0x08</td><td>4</td><td>frame size in bytes</td></tr><tr><td>0x0c</td><td>4</td><td>secondary record size: a record body of this length or more is stored out of its group</td></tr><tr><td>0x10</td><td>4</td><td>number of groups (the modulo)</td></tr><tr><td>0x14</td><td>4</td><td>1</td></tr><tr><td>0x18</td><td>8</td><td>creation time, seconds since 1970</td></tr><tr><td>0x20</td><td>4</td><td>hash method</td></tr><tr><td>0x24</td><td>4</td><td>flags given at creation</td></tr><tr><td>0x28</td><td>8</td><td>offset of group 0, equal to the frame size</td></tr><tr><td>0x30</td><td>8</td><td>offset of the first free frame, or 0</td></tr><tr><td>0x38</td><td>4</td><td>number of free frames</td></tr><tr><td>0x3c</td><td>8</td><td>end of the file: where the next new frame goes, or 0 if none was allocated yet</td></tr><tr><td>0x54</td><td>64</td><td>resize parameters for jrestore, a C string</td></tr></table>
+<p><a href="#chapter-create_delete_hashed_file">CREATE-FILE</a> name
+ modulo,separation,secondary sets the fields as follows:
+</p>
+<ul><li>Frame size is the separation times 4096. Separation is 1 if not given.
+</li><li>The number of groups is the modulo with its lowest bit set: an even modulo becomes the next odd number.
+</li><li>Secondary record size is the frame size times "secondary", and at least 32. "secondary" is 2 if not given.
+</li><li>The hash method is 5.
+</li></ul>
+<h2>FRAMES AND CHAINS</h2>
+<p>Every frame other than the header starts with a frame header of 0x34
+ bytes. The rest of the frame is its payload.
+</p>
+<table><tr><th>Offset</th><th>Size</th><th>Holds</th></tr><tr><td>0x00</td><td>8</td><td>offset of the next frame of the chain, or 0</td></tr><tr><td>0x08</td><td>4</td><td>number of frames after this one in the chain</td></tr><tr><td>0x0c</td><td>8</td><td>offset of the previous frame, or 0</td></tr><tr><td>0x14</td><td>4</td><td>number of frames before this one</td></tr><tr><td>0x18</td><td>8</td><td>offset of the first frame of the chain</td></tr><tr><td>0x20</td><td>4</td><td>sequence number, one more each time the chain is written</td></tr><tr><td>0x24</td><td>8</td><td>time of the last write</td></tr><tr><td>0x2c</td><td>4</td><td>flags; bit 0 is set by every write after creation</td></tr><tr><td>0x30</td><td>4</td><td>payload bytes used in this frame</td></tr></table>
+<p>A chain is a first frame and the frames linked from it. It stores one
+ string of bytes: the payloads in chain order. Every frame but the last
+ is full. There are two kinds of chain:
+</p>
+<ul><li>A group. The first frame of group n is at the offset of group 0 plus n times the frame size. Its other frames are allocated.
+</li><li>A record body out of its group. All its frames are allocated.
+</li></ul>
+<p>In every frame after the first the sequence number equals the one in
+ the first frame, and the previous frame field names the frame before
+ it. A reader that finds anything else reports error 2007.
+</p>
+<p>A write rewrites all frames of the chain with a new sequence number and
+ time. A chain that grew takes new frames, and a chain that shrank gives
+ its last frames to the free list.
+</p>
+<h2>RECORDS</h2>
+<table><tr><th>Offset</th><th>Size</th><th>Holds</th></tr><tr><td>0x00</td><td>4</td><td>key length in the low 28 bits</td></tr><tr><td>0x04</td><td>4</td><td>body length</td></tr><tr><td>0x08</td><td>8</td><td>time of the last write</td></tr><tr><td>0x10</td><td>key length</td><td>the key</td></tr><tr><td></td><td>1</td><td>0xff</td></tr></table>
+<p>What follows depends on the body length:
+</p>
+<ul><li>Less than the secondary record size: the body, then one more 0xff. The record takes key length + body length + 18 bytes.
+</li><li>Otherwise: the 8-byte offset of the chain that holds the body. The record takes key length + 25 bytes.
+</li></ul>
+<p>Reading a group stops when 16 bytes or fewer remain.
+</p>
+<h2>HASHING</h2>
+<p>The group of a key is the hash of the key modulo the number of groups.
+ The hash is computed from the bytes c of the key, in a 64-bit number h,
+ by the hash method in the header:
+</p>
+<table><tr><th>Method</th><th>Start</th><th>Step for each byte</th><th>Result</th></tr><tr><td>0, 1, 7 and above</td><td>0</td><td>h = h x 16 + c</td><td>low 31 bits</td></tr><tr><td>2</td><td>0</td><td>h = h x 16 + c; then t = h AND 0xf0000000 and, if t is not 0, h = h XOR t XOR (t shifted right by 24)</td><td>low 31 bits</td></tr><tr><td>3</td><td>0</td><td>h = h x 10 + c</td><td>low 32 bits</td></tr><tr><td>4</td><td>0</td><td>h = (h x 10 + c) AND 0x7fffffff</td><td>h</td></tr><tr><td>5</td><td>0x14a24a5</td><td>h = (h XOR c) x 0x1000193</td><td>low 31 bits</td></tr><tr><td>6</td><td>0x811c9dc5</td><td>h = (h XOR c) x 0x1000193</td><td>low 31 bits</td></tr></table>
+<p>For an empty key methods 5 and 6 give 0x14a24a5 and 0x11c9dc5, and the
+ others give 0.
+</p>
+<h2>FREE FRAMES</h2>
+<p>The header keeps a stack of free frames. A released frame gets the
+ offset of the previous head in its first 8 bytes and becomes the head.
+ A new frame is the head of the stack if there is one; otherwise it goes
+ at the end of the file.
+</p>
+<h2>NOTES</h2>
+<p>A write removes the old record of the key, if any, and adds the new one
+ at the end of the group, so a rewritten record moves to the end.
+</p>
+<p>SELECT returns the records by group number, and within a group in the
+ order they are stored.
+</p>
+<h1 id="chapter-jr_file_format">JR file format</h1>
+<p>A JR file starts as a header frame and grows one frame at a time. The
+ header holds a table of pointers to groups. A group is one frame. A
+ group that outgrows its frame splits: first into more slots of the
+ table, then into pointer frames outside the header. See
+ <a href="#chapter-hashed_file_types">Hashed file types</a> for what all types share.
+</p>
+<p>Offsets in the file are 8 bytes long. The frame size was 4096 in every
+ file studied.
+</p>
+<h2>HEADER</h2>
+<p>The header is the first frame.
+</p>
+<table><tr><th>Offset</th><th>Size</th><th>Holds</th></tr><tr><td>0x00</td><td>8</td><td>JBC__HSR</td></tr><tr><td>0x08</td><td>4</td><td>frame size (FRAMESIZE, 4096 if not given)</td></tr><tr><td>0x0c</td><td>4</td><td>out-of-group limit (SECSIZE, half a frame if not given, at least 32): a record body of this length or more is stored out of its group</td></tr><tr><td>0x10</td><td>4</td><td>first internal modulo</td></tr><tr><td>0x14</td><td>4</td><td>revision level, 2</td></tr><tr><td>0x18</td><td>4</td><td>creation time, seconds since 1970</td></tr><tr><td>0x1c</td><td>4</td><td>hash method, 5 if not given</td></tr><tr><td>0x20</td><td>4</td><td>flags, 0x240 if not given; bit 0x200 is secure updates (SECURE)</td></tr><tr><td>0x24</td><td>8</td><td>frame size again</td></tr><tr><td>0x2c</td><td>8</td><td>offset of the first free frame, or 0</td></tr><tr><td>0x34</td><td>4</td><td>number of free frames</td></tr><tr><td>0x38</td><td>8</td><td>end of the file after the last frame added</td></tr><tr><td>0x40</td><td>4</td><td>second internal modulo, or 0</td></tr><tr><td>0x84</td><td>2 x 32</td><td>external modulos, a list ended by 0</td></tr><tr><td>0xc4</td><td>4</td><td>third internal modulo, or 0</td></tr><tr><td>0xc8</td><td>4</td><td>minimum split level (MINSPLIT, 0 if not given)</td></tr><tr><td>0xcc</td><td>4</td><td>deallocation mode (DEALLOCATE): 0, 1 for D, 3 for P</td></tr><tr><td>0xd8</td><td>8 x 485</td><td>the pointer table</td></tr></table>
+<p>The internal modulos come from the INTMODS qualifier of
+ <a href="#chapter-create_delete_hashed_file">CREATE-FILE</a> (3,7,19 if not given) and the
+ external ones from EXTMODS (31 if not given). jstat shows them as
+ "Internal Modulo = 3/7/19" and "External Modulo = 31".
+</p>
+<p>A new file is the header alone, 4096 bytes, with an empty table.
+</p>
+<h2>THE POINTER TABLE</h2>
+<p>With internal modulos m0, m1 and m2 the table has three levels:
+</p>
+<table><tr><th>Level</th><th>Number of slots</th><th>First slot</th></tr><tr><td>0</td><td>m0</td><td>0</td></tr><tr><td>1</td><td>m0 x m1</td><td>m0</td></tr><tr><td>2</td><td>m0 x m1 x m2</td><td>m0 + m0 x m1</td></tr></table>
+<p>The children of slot s of level 0 are the m1 slots that start at slot
+ m0 + m1 x s. The children of slot s of level 1 are the m2 slots that
+ start at slot m0 + m0 x m1 + m2 x (s - m0). A file with fewer internal
+ modulos has fewer levels.
+</p>
+<p>A slot holds one of:
+</p>
+<ul><li>0: there is no group yet.
+</li><li>An offset of 0x1000 or more: the frame of the group.
+</li><li>An offset below 0x1000: the group was split, and this is the offset, in the header, of the slot of its first child.
+</li></ul>
+<h2>FRAMES</h2>
+<p>Every frame other than the header starts with a frame header of 0x18
+ bytes.
+</p>
+<table><tr><th>Offset</th><th>Size</th><th>Holds</th></tr><tr><td>0x00</td><td>2</td><td>frame type</td></tr><tr><td>0x02</td><td>2</td><td>data frame: bytes used. Pointer frame: number of children</td></tr><tr><td>0x04</td><td>2</td><td>index of the frame in its parent</td></tr><tr><td>0x06</td><td>2</td><td>level</td></tr><tr><td>0x08</td><td>8</td><td>offset of the pointer that leads to this frame</td></tr><tr><td>0x10</td><td>8</td><td>next frame, for body frames and free frames</td></tr></table>
+<p>The frame types are:
+</p>
+<table><tr><th>Frame type</th><th>Frame</th></tr><tr><td>0xdada</td><td>data frame: the records of one group, from offset 0x18</td></tr><tr><td>0xcafe</td><td>pointer frame: one 8-byte offset for each child, from offset 0x18</td></tr><tr><td>0xbeef</td><td>body frame: a part of a record body stored out of its group</td></tr><tr><td>0xdead</td><td>free frame</td></tr></table>
+<p>A group never continues in another frame: a group of more than 4072
+ bytes is split.
+</p>
+<p>For a data frame and a pointer frame the index, the level and the
+ parent offset are checked on every read, and a mismatch is error 2007:
+</p>
+<ul><li>A frame under the header has the index of its slot among the slots of its level, and the offset of the slot as its parent. Its level is the table level, except that a frame of the last table level has level 0.
+</li><li>A frame under a pointer frame has its index in that frame, a level one higher than that frame, and the offset of its pointer as its parent.
+</li></ul>
+<h2>HASHING</h2>
+<p>A key has two hashes: h1 by the hash method in the header and h2 by
+ method 6. The methods are described in
+ <a href="#chapter-j4_file_format">J4 file format</a>. Even levels use h1 and odd levels
+ use h2.
+</p>
+<p>In the table, the index at a level is the hash modulo the internal
+ modulo of that level.
+</p>
+<p>In a pointer frame of level L the index is
+</p>
+<p><pre>
+     ((h XOR rotate_left(0xf0cc55aa, L)) AND 0x7fffffff) MOD m</pre>
+</p>
+<p>where the rotation is on 32 bits and m is the external modulo of level
+ L. When there are fewer external modulos than levels, the last one is
+ used for the levels that have none.
+</p>
+<p>To find the group of a key, start at level 0 and follow table slots
+ while they hold an offset below 0x1000. Then follow pointer frames
+ until a data frame or an offset of 0 is reached.
+</p>
+<h2>RECORDS</h2>
+<table><tr><th>Offset</th><th>Size</th><th>Holds</th></tr><tr><td>0x00</td><td>4</td><td>key length in the low 16 bits; bit 0x10000 is set when the body is out of the group</td></tr><tr><td>0x04</td><td>4</td><td>body length</td></tr><tr><td>0x08</td><td>4</td><td>time of the write, seconds since 1970</td></tr><tr><td>0x0c</td><td>key length</td><td>the key</td></tr><tr><td></td><td>1</td><td>0xff</td></tr></table>
+<p>Then comes the body followed by one more 0xff (the record takes key
+ length + body length + 14 bytes), or the 8-byte offset of the first
+ body frame (key length + 21 bytes). A key is at most 65535 bytes long.
+ Reading a group stops when 12 bytes or fewer remain.
+</p>
+<p>A body out of the group is stored in a chain of body frames, 4072 bytes
+ in each. In a body frame the field at 0x04 is the number of frames after
+ it, the field at 0x06 is its number in the chain from 0, the field at
+ 0x08 is the previous frame and the field at 0x10 is the next frame. The
+ field at 0x02 means nothing in a body frame.
+</p>
+<h2>NOTES</h2>
+<p>A write removes the old record of the key, if any, and adds the new one
+ at the end of the group. A group that no longer fits in a frame is
+ split: its records are dealt out to children by the hash of the next
+ level, in the order they had.
+</p>
+<ul><li>If the group's pointer is a table slot that has child slots, the children go there, the slot gets the offset of its first child slot, and the old frame is released.
+</li><li>Otherwise the group's frame becomes a pointer frame that holds the offsets of the children.
+</li></ul>
+<p>A group under the table that loses all its records keeps its frame,
+ with 0 bytes used. What happens to an emptied group under a pointer
+ frame depends on the deallocation mode: with mode 0 it keeps its frame
+ too; with mode 1 or 3 the frame is released and its pointer is set to
+ 0; with mode 3 a pointer frame left with no children is released as
+ well.
+</p>
+<p>A released frame is written as zeroes with type 0xdead and the offset of
+ the previous head of the free list at 0x10.
+</p>
+<p>SELECT returns the groups in table order, depth first: the children of
+ a split slot come in place of the slot, and the children of a pointer
+ frame come in index order. Within a group the records come in the order
+ they are stored.
+</p>
+<p>Not described: secure updates (flag 0x200), preallocation with MINSPLIT,
+ frame sizes other than 4096 and revision 1 files, which use one hash for
+ all levels.
+</p>
+<h1 id="chapter-j3_and_jp_file_formats">J3 and JP file formats</h1>
+<p>J3 and JP are the types that came before J4. They have one structure: a
+ header frame, a fixed number of group frames and, after them, frames
+ allocated on demand. See <a href="#chapter-hashed_file_types">Hashed file types</a> for
+ what all types share.
+</p>
+<p>JP differs from J3 in three ways. A file offset is 8 bytes long, not 4,
+ so a file can be larger than 4 GB. The block is 4096 bytes, not 1024.
+ The first frame of a group carries a size hint.
+</p>
+<p>Below, P is the size of a file offset: 4 in J3 and 8 in JP.
+</p>
+<h2>HEADER</h2>
+<p>The header is 0x78 bytes in J3 and 0x84 bytes in JP, at offset 0. The
+ rest of the first frame is zero.
+</p>
+<table><tr><th>J3 offset</th><th>JP offset</th><th>Size</th><th>Holds</th></tr><tr><td>0x00</td><td>0x00</td><td>8</td><td>JBC__HS3 in a J3 file; in a JP file the last character is P</td></tr><tr><td>0x08</td><td>0x08</td><td>4</td><td>frame size in bytes</td></tr><tr><td>0x0c</td><td>0x0c</td><td>4</td><td>secondary record size: a record body of this length or more is stored out of its group</td></tr><tr><td>0x10</td><td>0x10</td><td>4</td><td>number of groups (the modulo)</td></tr><tr><td>0x14</td><td>0x14</td><td>4</td><td>1 in J3, 3 in JP</td></tr><tr><td>0x18</td><td>0x18</td><td>4</td><td>creation time, seconds since 1970</td></tr><tr><td>0x1c</td><td>0x1c</td><td>4</td><td>hash method</td></tr><tr><td>0x20</td><td>0x20</td><td>4</td><td>flags given at creation: 0x20 in a J3 file and 0x40 in a JP file made by <a href="#chapter-create_delete_hashed_file">CREATE-FILE</a></td></tr><tr><td>0x24</td><td>0x24</td><td>P</td><td>offset of group 0, equal to the frame size</td></tr><tr><td>0x28</td><td>0x2c</td><td>P</td><td>offset of the first free frame, or 0</td></tr><tr><td>0x2c</td><td>0x34</td><td>4</td><td>number of free frames</td></tr><tr><td>0x30</td><td>0x38</td><td>P</td><td>end of the file: where the next new frame goes</td></tr></table>
+<p><a href="#chapter-create_delete_hashed_file">CREATE-FILE</a> name
+ modulo,separation,secondary sets the fields as follows:
+</p>
+<ul><li>Frame size is the separation times the block size: 1024 in J3 and 4096 in JP. Separation is 1 if not given. JP accepts a separation up to 8.
+</li><li>The number of groups is the modulo with its lowest bit set: an even modulo becomes the next odd number.
+</li><li>Secondary record size is the frame size times "secondary", and at least 32. "secondary" is 2 if not given.
+</li><li>The hash method is 5.
+</li></ul>
+<h2>FRAMES</h2>
+<p>Every frame other than the header starts with the offsets of the next
+ and the previous frame of its chain and a frame type. The rest of the
+ frame header depends on the type.
+</p>
+<table><tr><th>Offset</th><th>Size</th><th>Frame types</th><th>Holds</th></tr><tr><td>0</td><td>P</td><td>all</td><td>offset of the next frame of the chain, or 0</td></tr><tr><td>P</td><td>P</td><td>all</td><td>offset of the previous frame, or 0</td></tr><tr><td>2P</td><td>4</td><td>all</td><td>frame type</td></tr><tr><td>2P + 4</td><td>4</td><td>1, 2</td><td>bytes used in this frame, the frame header included</td></tr><tr><td>2P + 8</td><td>4</td><td>1, 2</td><td>sequence number of the group</td></tr><tr><td>2P + 12</td><td>4</td><td>1</td><td>a time; the creation time in a new file</td></tr><tr><td>2P + 16</td><td>4</td><td>1</td><td>number of records in the group whose body is out of the group</td></tr></table>
+<p>The frame types are:
+</p>
+<table><tr><th>Frame type</th><th>Frame</th><th>Header size</th><th>In J3</th><th>In JP</th></tr><tr><td>1</td><td>first frame of a group</td><td>2P + 20</td><td>0x1c</td><td>0x24</td></tr><tr><td>2</td><td>overflow frame of a group</td><td>2P + 12</td><td>0x14</td><td>0x1c</td></tr><tr><td>3</td><td>frame of a record body out of its group</td><td>2P + 4</td><td>0x0c</td><td>0x14</td></tr><tr><td>4</td><td>free frame</td><td>2P + 4</td><td>0x0c</td><td>0x14</td></tr></table>
+<p>In the first frame of a JP group the "bytes used" field holds two
+ numbers. The low 16 bits are the bytes used. The high 16 bits are a
+ hint for the reader: how many frames of memory to set aside for the
+ group. It is 0 for a group of one frame, and a reader can ignore it.
+</p>
+<h2>GROUPS</h2>
+<p>The first frame of group n is at the offset of group 0 plus n times the
+ frame size. It has type 1 and no previous frame. When the group does
+ not fit in one frame, the first frame is full and points to a chain of
+ frames of type 2. Each of them points back to the frame before it and
+ repeats the sequence number of the first frame. A reader that finds
+ anything else reports error 2007.
+</p>
+<p>The data of a group is the used bytes of its frames after their
+ headers, in chain order.
+</p>
+<p>A new group has sequence number 0. Every write, delete and clear of the
+ group adds 1.
+</p>
+<h2>RECORDS</h2>
+<table><tr><th>Offset</th><th>Size</th><th>Holds</th></tr><tr><td>0x00</td><td>4</td><td>key length in the low 16 bits; bit 0x10000 is set when the body is out of the group</td></tr><tr><td>0x04</td><td>4</td><td>body length</td></tr><tr><td>0x08</td><td>4</td><td>time of the write, seconds since 1970</td></tr><tr><td>0x0c</td><td>key length</td><td>the key</td></tr><tr><td></td><td>1</td><td>0xff</td></tr></table>
+<p>When the body length is less than the secondary record size, the body
+ follows, and then one more 0xff. Such a record takes key length + body
+ length + 14 bytes.
+</p>
+<p>Otherwise an offset of P bytes follows: the first frame of the chain
+ that holds the body. Such a record takes key length + 13 + P bytes. A
+ key is at most 65535 bytes long.
+</p>
+<p>The body is stored in a chain of frames of type 3. Each frame gives the
+ frame size less 2P + 4 bytes of the body. The first frame has no
+ previous frame and the last has no next frame. The frames of a chain
+ need not be in file order.
+</p>
+<h2>NOTES</h2>
+<p>The group of a key is the hash of the key modulo the number of groups,
+ with the hash methods of <a href="#chapter-j4_file_format">J4 file format</a>.
+</p>
+<p>Free frames form a list. The header holds the offset of the first one
+ and their number. A free frame has type 4 and the offset of the next
+ free frame in its first P bytes.
+</p>
+<p>SELECT returns the records by group number, and within a group in the
+ order they are stored.
+</p>
+<p>How a write lays out a group and in which order it takes frames from
+ the free list is not described.
 </p>
 <h1 id="chapter-system_@_variables" class="group">System ("@") variables</h1>
 <h1 id="chapter-@am_@fm_@vm_@sm_@tm">@AM (@FM), @VM, @SM, @TM</h1>
@@ -17073,6 +17489,8 @@ break-inside: avoid;
 <h1 id="chapter-change_history">Change history</h1>
 <p><a name="Change_history"/>
 </p>
+<p>03 Dec 2026. Added the section on data file formats; see <a href="#chapter-hashed_file_types">Hashed file types</a>, <a href="#chapter-reading_hashed_files_with_jfiles">Reading hashed files with jfiles</a>, <a href="#chapter-j4_file_format">J4 file format</a>, <a href="#chapter-jr_file_format">JR file format</a>, <a href="#chapter-j3_and_jp_file_formats">J3 and JP file formats</a>.
+</p>
 <p>27 Nov 2026. Checked against TAFC PB201214; see <a href="#chapter-fmt">FMT</a>, <a href="#chapter-iscntrl">ISCNTRL</a>, <a href="#chapter-localdate">LOCALDATE</a>, <a href="#chapter-locate">LOCATE</a>, <a href="#chapter-oconv">OCONV</a>, <a href="#chapter-timediff">TIMEDIFF</a>.
 </p>
 <p>02 Feb 2024. Groundhog Day :) TAFJ R23 strikes again; see <a href="#chapter-sentence">SENTENCE</a>, <a href="#chapter-osbread">OSBREAD</a>.
@@ -17097,7 +17515,7 @@ break-inside: avoid;
 </p>
 <p>Tuesday, 30 Sep 2014. Another example for <a href="#chapter-@">@</a> function.
 </p>
-<div id="timestamp">Last update: Tue, 01 Dec 2026 06:45 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=all%20chapters%20on%20one%20page%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fall.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20all%20chapters%20on%20one%20page&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fall.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/">Chapters</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
+<div id="timestamp">Last update: Thu, 03 Dec 2026 01:54 UTC</div><footer><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=all%20chapters%20on%20one%20page%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fall.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20all%20chapters%20on%20one%20page&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fall.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/">Chapters</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
 </main>
 </body>
 </html>

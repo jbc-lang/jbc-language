@@ -37,6 +37,11 @@
 <url><loc>https://jbc-lang.org/pages/adding_dictionary_items.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/change_of_size_and_format_statistics_properties.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/ud_type.html</loc><lastmod>2022-07-16</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/hashed_file_types.html</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/reading_hashed_files_with_jfiles.html</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/j4_file_format.html</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/jr_file_format.html</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/j3_and_jp_file_formats.html</loc><lastmod>2026-12-03</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/@am_@fm_@vm_@sm_@tm.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/@callstack.html</loc><lastmod>2022-08-30</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/@codepage.html</loc><lastmod>2022-07-16</lastmod></url>
@@ -406,7 +411,7 @@
 <url><loc>https://jbc-lang.org/pages/introduction_to_embedded_sql.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/embedded_sql_compiler_option.html</loc><lastmod>2022-07-16</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/troubleshooting.html</loc><lastmod>2022-07-16</lastmod></url>
-<url><loc>https://jbc-lang.org/pages/change_history.html</loc><lastmod>2026-11-27</lastmod></url>
+<url><loc>https://jbc-lang.org/pages/change_history.html</loc><lastmod>2026-12-03</lastmod></url>
 <url><loc>https://jbc-lang.org/pages/contents.html</loc></url>
 <url><loc>https://jbc-lang.org/grammar/jbc.html</loc></url>
 <url><loc>https://jbc-lang.org/grammar/preprocessor.html</loc></url>

@@ -178,8 +178,9 @@
     .sort((one, two) => two.length - one.length)
     .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   // A name stands alone: not part of a longer name, though it may end a sentence.
+  // A hyphen joins it to another word: CREATE-FILE is not the CREATE statement.
   const prosePattern = proseNames.length
-    ? new RegExp("(^|[^A-Za-z0-9.$_@])(" + proseNames.join("|") + ")(?![A-Za-z0-9$_@]|\\.[A-Za-z0-9])", "g")
+    ? new RegExp("(^|[^A-Za-z0-9.$_@-])(" + proseNames.join("|") + ")(?![A-Za-z0-9$_@]|[.-][A-Za-z0-9])", "g")
     : null;
   const NAME_RE = new RegExp("^" + NAME + "$");
   // An <a name> without href is only a target and may hold whole chapters.
