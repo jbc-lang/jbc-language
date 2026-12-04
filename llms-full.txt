@@ -2344,6 +2344,289 @@ order they are stored.
 How a write lays out a group and in which order it takes frames from
 the free list is not described.
 
+# jBASE/TAFC agent
+
+## What the jBASE agent is
+
+The jBASE agent, `jbase_agent` (also installed as `tafc_agent`), is the
+TCP server through which programs outside jBASE reach a TAFC system. The
+jRemote client libraries for Java (`jremote.jar`) and .NET
+(`jremote.dll`), the jBASE JDBC driver (`jbasejdbc.jar`) and the TAFC
+Enterprise Edition (JCA) connectors are all clients of it. They do not read
+files or run code themselves: they send requests to the agent, and the
+agent carries them out inside a jBASE session of its own.
+
+A client can:
+
+- open files, and read, write, delete and test records, with or without
+  locks;
+- run a command, as [EXECUTE](https://jbc-lang.org/pages/execute.md) does, and get back its output,
+  its messages and the select list it made;
+- call a cataloged jBC subroutine and get back the values of its
+  arguments;
+- run [ICONV](https://jbc-lang.org/pages/iconv.md) and [OCONV](https://jbc-lang.org/pages/oconv.md) conversions, read the date and
+  time, read a named common block;
+- start, commit and roll back transactions, including XA transactions
+  driven by an application server;
+- run jQL queries and SQL statements and fetch the results.
+
+Each connection gets its own session, much like a user logged on at a
+terminal: open files, select lists and locks belong to the connection
+and are released when it closes. While a request runs, whatever the jBC
+code prints with [CRT](https://jbc-lang.org/pages/crt.md) or [PRINT](https://jbc-lang.org/pages/print.md) is sent to the client as
+it happens, and an [INPUT](https://jbc-lang.org/pages/input.md) can be answered by the client.
+
+The agent does not interpret anything itself. Every request is carried
+out by the same runtime functions that compiled jBC calls: a read request
+is a [READ](https://jbc-lang.org/pages/read.md), a call request is a [CALL](https://jbc-lang.org/pages/call.md), an execute request
+is an [EXECUTE](https://jbc-lang.org/pages/execute.md). What a jBC program would see, the client sees,
+including the effect of the environment the agent was started with.
+
+This section describes the agent of TAFC PB201214 on Linux as found in
+its libraries (`libTAFCagent` and `libTAFCjcf`) and checked against a
+running agent.
+
+## jbase_agent command
+
+jbase_agent listens on a TCP port and serves jRemote and JDBC clients.
+
+### COMMAND SYNTAX
+
+<pre>
+    jbase_agent [-p port] [-A none|user|account] [-b address]
+                [-c certificate -k key] [-N] [-R bytes] [-W bytes]
+    jbase_agent start|stop [options]
+    jbase_agent adduser|deluser|passwd</pre>
+
+### SYNTAX ELEMENTS
+
+| Option | Meaning |
+|--------|---------|
+| -p, --port | the port to listen on, 20002 by default |
+| -A, --authentication | how clients are checked: none (the default), user or account |
+| -b | the address of the interface to listen on; all interfaces by default |
+| -c, --certificate; -k, --private_key | a certificate and its private key; given together, they turn on TLS for every connection |
+| -N | do not set TCP_NODELAY on connections |
+| -R, -W | the read and write buffer sizes of connections |
+| start, stop | run the agent in the background, or stop the one running on the port; the process id is kept in /tmp/jagent.lock&lt;port&gt; |
+| adduser, deluser, passwd | manage the users of -A user |
+
+### NOTES
+
+The agent starts a new process for each connection. That process serves
+the connection and ends when the connection closes, so a crash or a
+[STOP](https://jbc-lang.org/pages/stop.md) in one client's request does not touch the others. Every
+process runs as the operating system user who started the agent.
+
+The three ways to authenticate a client are:
+
+| Mode | The client sends | Checked against |
+|------|------------------|-----------------|
+| none | a user name and a password | nothing: every client is accepted |
+| user | a user name and a password | the agent's own user list, kept in the jBASE file JAGENT_USER and managed with jbase_agent adduser, deluser and passwd |
+| account | a user name, an account and a password | the jBASE account in the SYSTEM file, as LOGTO does it; the session is then logged on to that account |
+
+In modes none and user the session runs in the environment the agent
+was started with. Set JBCOBJECTLIST, JEDIFILEPATH and the other variables
+described in [Environment variables relevant to jBC
+programming](#Environment variables relevant to jBC programming) before
+starting it.
+
+A client can set environment variables in its own session, see
+[Agent requests](https://jbc-lang.org/pages/agent_requests.md).
+
+### EXAMPLE
+
+    export JBCOBJECTLIST=$HOME/lib
+    jbase_agent -p 20002 -A user
+
+## Agent protocol
+
+Client and agent talk in a binary protocol of their own. The client
+speaks first: the agent sends nothing until it gets a request, and then
+sends one response for each request.
+
+### MESSAGES
+
+Every message is a 4-byte big-endian length followed by that many bytes.
+Those bytes are one object between the characters `[` and `]`.
+
+An object is the character `L`, a type number, a version number, the
+object's fields in a fixed order, and the character `;`. The type number
+says what the object is: an open request, a read request, a response to
+a read. The fields carry no names; the type decides how many there are
+and what each one means. A field can itself be an object, for example
+the list of arguments of a subroutine call.
+
+### VALUES
+
+Each value starts with a character that says what follows. All numbers
+are big-endian.
+
+| Starts with | Value |
+|-------------|-------|
+| I | a 4-byte integer |
+| s | a string: a 2-byte length, the bytes, then `;` |
+| x | a long string: a 4-byte length, the bytes, then `;` |
+| jb | a block of bytes, such as a record: a 4-byte length, the bytes, then `;;` |
+| L | an object, as above; type number 1 stands for a missing object |
+
+Strings and records travel as they are in jBASE, with the attribute,
+value and subvalue marks (bytes 0xfe, 0xfd and 0xfc) left in. There are
+no other types: a flag is an integer 0 or 1, a list is a count followed
+by its elements.
+
+A request to open the file F is these 23 bytes:
+
+<pre>
+    00 00 00 13                 length of what follows: 19
+    5b                          [
+    4c 49 00 00 00 cd           L, type 205: open a file
+    49 00 00 00 00              version 0
+    73 00 01 46 3b              the file name "F"
+    3b                          end of the object
+    5d                          ]</pre>
+
+### A CONVERSATION
+
+The first request on a connection must be an authentication request with
+the client's credentials. If it is anything else, or the credentials are
+wrong, the agent closes the connection without a reply.
+
+Below is a session as the client sees it. Each request is shown with `>`
+and each response with `<`, as an object name and its fields in order.
+
+<pre>
+    &gt; Authentication{UserCredentials{"user", "password"}}
+    &lt; Authentication{2}                          the session's port number
+    &gt; OpenFile{"CUSTOMER"}
+    &lt; Jedi{1, "", null}                          1: opened
+    &gt; WriteRecord{WRITE, "CUSTOMER", "C1", "Smith^London"}
+    &lt; Jedi{1, "", null}
+    &gt; ReadRecord{READ, "CUSTOMER", "C1"}
+    &lt; Jedi{1, "Smith^London", null}              1: found, with the record
+    &gt; ReadRecord{READ, "CUSTOMER", "C2"}
+    &lt; Jedi{0, "", null}                          0: not found
+    &gt; Conv{OCONV, "21523", "D4"}
+    &lt; Conv{"04 DEC 2026"}
+    &gt; Execute{"COUNT CUSTOMER", null}
+    &lt; Execute{SelectList{...}, "^ 1 Records counted ", "407]1]QLNUMCNT"}
+    &gt; Subroutine{"ADDONE", Parameters{"41", ""}}
+    &lt; Output{"in ADDONE 41"}                     what ADDONE printed with CRT
+    &lt; Subroutine{0, Parameters{"41", "42"}}      the arguments after the call</pre>
+
+Here ^ and ] stand for the attribute and value marks.
+
+### NOTES
+
+A missing record is not an error: the read response carries a status of
+0. A request that fails gets an error response with an SQL-style
+class, a code and a message: an execute request for a command that does
+not exist gets IE, 011, "Failed to execute command".
+
+The client can ask the agent to compress large messages. A compressed
+message holds the characters GZIP and a gzip stream between `[` and `]`.
+
+TLS, when the agent is started with -c and -k, covers the whole
+connection; the protocol inside it is the same.
+
+## Agent requests
+
+The requests fall into a few groups. The type is the number that starts
+the request object; the jBC column gives the statement whose work a
+request does.
+
+| Request | Type | jBC |
+|---------|------|-----|
+| Authentication | 15 | none: the first request of a connection, see [Agent protocol](https://jbc-lang.org/pages/agent_protocol.md) |
+| OpenFile, CloseFile, ClearFile | 205, 206, 207 | [OPEN](https://jbc-lang.org/pages/open.md), [CLEARFILE](https://jbc-lang.org/pages/clearfile.md) |
+| ReadRecord, ExistsRecord | 201, 204 | [READ](https://jbc-lang.org/pages/read.md), [READU](https://jbc-lang.org/pages/readu.md), [READL](https://jbc-lang.org/pages/readl.md), with or without a LOCKED clause |
+| WriteRecord | 202 | [WRITE](https://jbc-lang.org/pages/write.md), [WRITEU](https://jbc-lang.org/pages/writeu.md) |
+| DeleteRecord | 203 | [DELETE](https://jbc-lang.org/pages/delete.md) |
+| ReleaseRecordLock | 225 | [RELEASE](https://jbc-lang.org/pages/release.md) |
+| SelectFile; SelectList Fetch, Commit, Close | 208; 230, 231, 232 | [SELECT](https://jbc-lang.org/pages/select.md); the agent keeps the list and sends keys and records in pages |
+| RemoteExecute | 220 | [EXECUTE](https://jbc-lang.org/pages/execute.md) with CAPTURING, SETTING and RTNLIST |
+| RemoteSubroutine | 209 | [CALL](https://jbc-lang.org/pages/call.md) |
+| Conv | 223 | [ICONV](https://jbc-lang.org/pages/iconv.md), [OCONV](https://jbc-lang.org/pages/oconv.md) |
+| DateTime | 219 | [DATE](https://jbc-lang.org/pages/date.md), [TIME](https://jbc-lang.org/pages/time.md) |
+| ReadCommon | 221 | a named [COMMON](https://jbc-lang.org/pages/common.md) block |
+| Begin, Commit, RollbackTransaction | 211, 212, 213 | [TRANSTART](https://jbc-lang.org/pages/transtart.md), [TRANSEND](https://jbc-lang.org/pages/transend.md), [TRANSABORT](https://jbc-lang.org/pages/transabort.md) |
+| XA Start, End, Prepare, Commit, Rollback | 214 to 218 | two-phase commit for an application server |
+| StatementExecuteQuery, StatementFetch | 226, 227 | a jQL query |
+| SwitchAccount | 224 | LOGTO another account |
+| SetProperties | 229 | settings of the session, see below |
+| Echo | 504 | nothing: the agent sends the bytes back |
+
+The responses are fewer. Most record and file requests are answered with
+one kind of response, which holds a status, a record or other data, and
+a select list when there is one. The status is what the jBC statement
+would have taken: 1 when the record was read or written, 0 when it was
+not there, 2 when it was locked by another session.
+
+SetProperties sets values of the session by name:
+
+| Name | Effect |
+|------|--------|
+| env.NAME | sets the environment variable NAME in the session, as [PUTENV](https://jbc-lang.org/pages/putenv.md) does |
+| allow_input | lets jBC code in the session ask the client for input |
+| disable_output | stops sending terminal output to the client |
+| action_timeout | the number of seconds a request may run; one that runs longer is stopped and the session ends |
+| compression, compression_threshold | compress messages from this size up |
+
+The JDBC driver has requests of its own, to compile, run and fetch SQL
+statements and to call subroutines as stored procedures. They go
+through the SQL support of TAFC; see [Embedded SQL for jBC](https://jbc-lang.org/pages/embedded_sql_for_jbc.md).
+
+## How the agent runs jBC
+
+### SUBROUTINES
+
+A subroutine call finds the subroutine the way [CALL](https://jbc-lang.org/pages/call.md) does: by
+name, among the libraries listed in JBCOBJECTLIST, where
+[CATALOG](https://jbc-lang.org/pages/catalog_command.md) puts it. The session reads JBCOBJECTLIST
+once, when the connection is opened, so a subroutine cataloged after
+that is found only by later connections.
+
+The arguments travel as strings. Each one is put into a variable, the
+subroutine is called with those variables, and their values after the
+call are sent back, so a subroutine returns results by assigning to its
+arguments:
+
+    SUBROUTINE ADDONE(A, B)
+    CRT "in ADDONE " : A
+    B = A + 1
+    RETURN
+    END
+
+Called with "41" and "", it sends back "41" and "42", after sending
+"in ADDONE 41" as output.
+
+If the subroutine is not found, or it ends with an error, the response
+carries status 1 and the arguments as they were sent. A subroutine that
+calls [JBASECOREDUMP](https://jbc-lang.org/pages/jbasecoredump.md) makes the agent send back the core
+dump text instead.
+
+### OUTPUT AND INPUT
+
+Output of the jBC code running for a request reaches the client before
+the response, in output messages, as it is printed. When the code asks
+for input and the client allowed it with allow_input, the agent sends an
+input message and waits for the client to send back a line. Without
+allow_input, a request for input ends the session.
+
+[EXECUTE](https://jbc-lang.org/pages/execute.md) requests collect the output of the command with
+CAPTURING, so their output comes back in the response itself.
+
+### NOTES
+
+The agent links against the same libraries as compiled jBC programs and
+creates its sessions the way a jBC program's main program does. A C or
+C++ program linked against those libraries can do the same: the
+TAFCSession class in the TAFC include folder creates a session and calls
+subroutines, and the runtime functions that implement READ, WRITE,
+EXECUTE and the others are declared in jsystem.h. Most of them are
+exactly the calls the agent makes for its requests.
+
 # System ("@") variables
 
 ## @AM (@FM), @VM, @SM, @TM
@@ -18995,6 +19278,8 @@ command does exist but it is not visible to the PATH environment
 variable.
 
 ## Change history
+
+04 Dec 2026. Added the section on the jBASE agent; see [What the jBASE agent is](https://jbc-lang.org/pages/what_the_jbase_agent_is.md), [jbase_agent command](https://jbc-lang.org/pages/jbase_agent_command.md), [Agent protocol](https://jbc-lang.org/pages/agent_protocol.md), [Agent requests](https://jbc-lang.org/pages/agent_requests.md), [How the agent runs jBC](https://jbc-lang.org/pages/how_the_agent_runs_jbc.md).
 
 03 Dec 2026. Added the section on data file formats; see [Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md), [Reading hashed files with jfiles](https://jbc-lang.org/pages/reading_hashed_files_with_jfiles.md), [J4 file format](https://jbc-lang.org/pages/j4_file_format.md), [JR file format](https://jbc-lang.org/pages/jr_file_format.md), [J3 and JP file formats](https://jbc-lang.org/pages/j3_and_jp_file_formats.md).
 
