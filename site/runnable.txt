@@ -1,8 +1,8 @@
 # Code blocks that jbcc 0.17.0, the playground's compiler, builds and runs
 # prints something and exits with status 0, or stops with the error it shows:
-# <chapter file name> <hashes>.
+# <chapter file name> <hashes>. A hash with :t is a block for the terminal.
 # Written by check_examples.py (`just examples`); do not edit by hand.
-@ d0a3bf10
+@ d0a3bf10:t d831be71:t
 @data 31841412
 @date 05a9c1be
 @day a9f93df3
@@ -59,7 +59,7 @@ convert_statement acc33a62
 cos d9a540b5
 count 2fe282f9 8039da0c
 counts f03824a5
-crt 0f66ba51
+crt 0f66ba51:t
 date 9e88c89f
 dcount 05f9352d
 del e8c3f295
@@ -136,7 +136,7 @@ other_notes 8f850f3c 0229a59a 49309eb5 8fb5997a ddb46708 a734bf22 d86f4e5b bb576
 out 8091155d
 precision 70ff3658 bdc7a612
 preface 82d92242
-print 155e791f
+print 155e791f:t
 printerr bb481033
 procread 305154e0
 pwr 9ba38a2a
@@ -154,7 +154,7 @@ sdiv b5c6849c 2190b027
 seq 91cb8e2c
 seqs 6ac1882c
 several_statements_on_the_same_line 0dd43852 9dd8f70c
-sin 24163fdc
+sin 24163fdc:t
 smul d94f0ad8 fd9faae8
 sort 3ff9a6f6
 splice 56378fd2

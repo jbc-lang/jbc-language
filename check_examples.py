@@ -5,10 +5,11 @@ Reads the chapter pages that build.py wrote to _site/, takes every code
 block the way site/content.js reads it, and builds and runs each one with
 jbcc, the jBC compiler that the playground at online.jbc-lang.org runs in
 the browser. Each block goes first through jbcc's browser translator, which
-refuses what the playground cannot do (files, EXECUTE, terminal control),
+refuses what the playground cannot do (files, EXECUTE, reading keys),
 then through a native build and run. The blocks that build, print something and exit with status 0
 within five seconds are written to site/runnable.txt, which build.py turns into the
-"Run" buttons.
+"Run" buttons. A block that prints cursor codes, as @(col, row) does, is
+marked for the playground's terminal, where a run has longer.
 
 Not part of the build: it needs uv (for `uvx`) and a C compiler for jbcc.
 Run it with `just examples` after changing the guide's code, and when the
@@ -25,6 +26,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -32,6 +34,13 @@ ROOT = Path(__file__).resolve().parent
 # Keep in step with `version` in jbc-playground/jbcc-wheel.mjs.
 JBCC_VERSION = "0.17.0"
 RUN_SECONDS = 5
+# A block that prints cursor codes opens in the playground's terminal, whose
+# time limit is 30 seconds; the margin covers a slower run in the browser.
+TERMINAL_SECONDS = 25
+# What the playground's terminal gives a run; SYSTEM(2) and SYSTEM(3) read the size.
+TERMINAL_ENVIRONMENT = {"COLUMNS": "80", "LINES": "24", "TERM": "vt100"}
+# In site/runnable.txt, after the hash of a block for the terminal.
+TERMINAL_MARK = ":t"
 # Blocks written to stop with an error, by hash: they get a Run button when
 # they build and stop with a nonzero status and a message, which the
 # playground shows with the exit status. Since jbcc 0.11.0, ABORT with a
@@ -86,7 +95,7 @@ def has_statements(code):
 
 # Runs inside jbcc's environment: translates each block with jbcc.browser,
 # the API the playground calls, which refuses what a browser cannot do
-# (EXECUTE, OPENSEQ, terminal cursor control and so on). Reads a JSON list of
+# (EXECUTE, OPENSEQ, KEYIN and so on). Reads a JSON list of
 # sources, prints the list of those that translate.
 BROWSER_GATE = """
 import json, os, sys, tempfile
@@ -120,10 +129,12 @@ def browser_translates(codes):
 
 
 def check(jbcc, work, code):
-    """True if jbcc builds the code and the program prints something and
+    """"run" if jbcc builds the code and the program prints something and
     exits with status 0, or, for a block in EXPECTED_ERRORS, stops with a
-    nonzero status and a message. A program that prints nothing, such as "CLEAR"
-    alone, shows nothing in the playground either."""
+    nonzero status and a message; "terminal" if what it prints has cursor
+    codes, which the playground's terminal draws; else False. A program that
+    prints nothing, such as "CLEAR" alone, shows nothing in the playground
+    either."""
     if not has_statements(code):
         return False
     name = fnv1a(code)
@@ -135,12 +146,20 @@ def check(jbcc, work, code):
         if built.returncode:
             return False
         # In the temporary directory: some examples write files.
+        started = time.monotonic()
         ran = subprocess.run(
-            [str(program)], cwd=str(work), stdin=subprocess.DEVNULL, capture_output=True, timeout=RUN_SECONDS
+            [str(program)], cwd=str(work), stdin=subprocess.DEVNULL, capture_output=True,
+            timeout=TERMINAL_SECONDS, env={**os.environ, **TERMINAL_ENVIRONMENT},
         )
+        # Every cursor code of @(col, row) and @(-n) that draws starts with ESC [.
+        terminal = b"\x1b[" in ran.stdout
+        if not terminal and time.monotonic() - started > RUN_SECONDS:
+            return False
         if name in EXPECTED_ERRORS:
-            return ran.returncode != 0 and (ran.stdout + ran.stderr).strip() != b""
-        return ran.returncode == 0 and ran.stdout.strip() != b""
+            passed = ran.returncode != 0 and (ran.stdout + ran.stderr).strip() != b""
+        else:
+            passed = ran.returncode == 0 and ran.stdout.strip() != b""
+        return passed and ("terminal" if terminal else "run")
     except subprocess.TimeoutExpired:
         return False
 
@@ -172,21 +191,26 @@ def main():
     runnable = {}
     for slug, code in found:
         if results[code]:
+            entry = fnv1a(code) + (TERMINAL_MARK if results[code] == "terminal" else "")
             runnable.setdefault(slug, [])
-            if fnv1a(code) not in runnable[slug]:
-                runnable[slug].append(fnv1a(code))
+            if entry not in runnable[slug]:
+                runnable[slug].append(entry)
     lines = [
         "# Code blocks that jbcc %s, the playground's compiler, builds and runs" % JBCC_VERSION,
         "# prints something and exits with status 0, or stops with the error it shows:",
-        "# <chapter file name> <hashes>.",
+        "# <chapter file name> <hashes>. A hash with %s is a block for the terminal." % TERMINAL_MARK,
         "# Written by check_examples.py (`just examples`); do not edit by hand.",
     ] + ["%s %s" % (slug, " ".join(runnable[slug])) for slug in sorted(runnable)]
     args.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     if args.report:
-        report = [{"chapter": slug, "hash": fnv1a(code), "runs": results[code], "code": code} for slug, code in found]
+        report = [{"chapter": slug, "hash": fnv1a(code), "runs": bool(results[code]), "terminal": results[code] == "terminal", "code": code} for slug, code in found]
         args.report.write_text(json.dumps(report, indent=1), encoding="utf-8")
     total = sum(len(hashes) for hashes in runnable.values())
-    print("%d code blocks, %d runnable in %d chapters; wrote %s" % (len(found), total, len(runnable), args.out))
+    terminal = sum(entry.endswith(TERMINAL_MARK) for hashes in runnable.values() for entry in hashes)
+    print(
+        "%d code blocks, %d runnable in %d chapters, %d of them in the terminal; wrote %s"
+        % (len(found), total, len(runnable), terminal, args.out)
+    )
 
 
 if __name__ == "__main__":
