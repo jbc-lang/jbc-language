@@ -1,6 +1,6 @@
 # Change history
 
-04 Dec 2026. Added the section on the jBASE agent; see [What the jBASE agent is](https://jbc-lang.org/pages/what_the_jbase_agent_is.md), [jbase_agent command](https://jbc-lang.org/pages/jbase_agent_command.md), [Agent protocol](https://jbc-lang.org/pages/agent_protocol.md), [Agent requests](https://jbc-lang.org/pages/agent_requests.md), [How the agent runs jBC](https://jbc-lang.org/pages/how_the_agent_runs_jbc.md).
+04 Dec 2026. Added the section on the jBASE agent; see [What the jBASE agent is](https://jbc-lang.org/pages/what_the_jbase_agent_is.md), [jbase_agent command](https://jbc-lang.org/pages/jbase_agent_command.md), [Agent protocol](https://jbc-lang.org/pages/agent_protocol.md), [Agent requests](https://jbc-lang.org/pages/agent_requests.md), [How the agent runs jBC](https://jbc-lang.org/pages/how_the_agent_runs_jbc.md). Added a diagram of an agent connection to [What the jBASE agent is](https://jbc-lang.org/pages/what_the_jbase_agent_is.md).
 
 03 Dec 2026. Added the section on data file formats; see [Hashed file types](https://jbc-lang.org/pages/hashed_file_types.md), [Reading hashed files with jfiles](https://jbc-lang.org/pages/reading_hashed_files_with_jfiles.md), [J4 file format](https://jbc-lang.org/pages/j4_file_format.md), [JR file format](https://jbc-lang.org/pages/jr_file_format.md), [J3 and JP file formats](https://jbc-lang.org/pages/j3_and_jp_file_formats.md).
 

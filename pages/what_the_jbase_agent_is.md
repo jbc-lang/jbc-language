@@ -34,6 +34,12 @@ is a [READ](https://jbc-lang.org/pages/read.md), a call request is a [CALL](http
 is an [EXECUTE](https://jbc-lang.org/pages/execute.md). What a jBC program would see, the client sees,
 including the effect of the environment the agent was started with.
 
+The diagram follows one connection from start to end: the agent starts a
+process for it, the process checks the client's credentials, and then
+each request becomes a call into the jBASE runtime.
+
+(image: jBASE agent flow)
+
 This section describes the agent of TAFC PB201214 on Linux as found in
 its libraries (`libTAFCagent` and `libTAFCjcf`) and checked against a
 running agent.

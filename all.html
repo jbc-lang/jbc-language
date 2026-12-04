@@ -3079,6 +3079,12 @@ break-inside: avoid;
  is an <a href="#chapter-execute">EXECUTE</a>. What a jBC program would see, the client sees,
  including the effect of the environment the agent was started with.
 </p>
+<p>The diagram follows one connection from start to end: the agent starts a
+ process for it, the process checks the client's credentials, and then
+ each request becomes a call into the jBASE runtime.
+</p>
+<p><img src="/images/jbase_agent_flow.png" alt="jBASE agent flow" width="1568" height="1708" loading="lazy" decoding="async">
+</p>
 <p>This section describes the agent of TAFC PB201214 on Linux as found in
  its libraries (`libTAFCagent` and `libTAFCjcf`) and checked against a
  running agent.
@@ -17725,7 +17731,7 @@ break-inside: avoid;
 <h1 id="chapter-change_history">Change history</h1>
 <p><a name="Change_history"/>
 </p>
-<p>04 Dec 2026. Added the section on the jBASE agent; see <a href="#chapter-what_the_jbase_agent_is">What the jBASE agent is</a>, <a href="#chapter-jbase_agent_command">jbase_agent command</a>, <a href="#chapter-agent_protocol">Agent protocol</a>, <a href="#chapter-agent_requests">Agent requests</a>, <a href="#chapter-how_the_agent_runs_jbc">How the agent runs jBC</a>.
+<p>04 Dec 2026. Added the section on the jBASE agent; see <a href="#chapter-what_the_jbase_agent_is">What the jBASE agent is</a>, <a href="#chapter-jbase_agent_command">jbase_agent command</a>, <a href="#chapter-agent_protocol">Agent protocol</a>, <a href="#chapter-agent_requests">Agent requests</a>, <a href="#chapter-how_the_agent_runs_jbc">How the agent runs jBC</a>. Added a diagram of an agent connection to <a href="#chapter-what_the_jbase_agent_is">What the jBASE agent is</a>.
 </p>
 <p>03 Dec 2026. Added the section on data file formats; see <a href="#chapter-hashed_file_types">Hashed file types</a>, <a href="#chapter-reading_hashed_files_with_jfiles">Reading hashed files with jfiles</a>, <a href="#chapter-j4_file_format">J4 file format</a>, <a href="#chapter-jr_file_format">JR file format</a>, <a href="#chapter-j3_and_jp_file_formats">J3 and JP file formats</a>.
 </p>
@@ -17752,7 +17758,7 @@ break-inside: avoid;
 <p>Saturday, 16 Jul 2022. Made available via github.io.
 </p>
 <p>Tuesday, 30 Sep 2014. Another example for <a href="#chapter-@">@</a> function.
-</p><footer><div id="built">Site built: Fri, 04 Dec 2026 10:08 UTC</div><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=all%20chapters%20on%20one%20page%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fall.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20all%20chapters%20on%20one%20page&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fall.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/">Chapters</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a href="/jfiles/">Data files explorer</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
+</p><footer><div id="built">Site built: Fri, 04 Dec 2026 12:07 UTC</div><div id="contact"><a id="report" href="https://github.com/jbc-lang/jbc-language/issues/new?template=correction.yml&amp;title=all%20chapters%20on%20one%20page%3A%20&amp;page=https%3A%2F%2Fjbc-lang.org%2Fall.html">Report a problem with this page</a> or email <a id="report-email" href="mailto:info@jbc-lang.org?subject=jbc-lang.org%3A%20all%20chapters%20on%20one%20page&amp;body=Page%3A%20https%3A%2F%2Fjbc-lang.org%2Fall.html%0D%0A%0D%0AWhat%20is%20wrong%20or%20missing%3A%0D%0A">info@jbc-lang.org</a> &middot; Source and contributions: <a href="https://github.com/jbc-lang/jbc-language">github.com/jbc-lang/jbc-language</a> &middot; For AI assistants: <a href="/llms.txt">llms.txt</a></div><div id="links"><a href="/">Chapters</a> &middot; <a href="/grammar/jbc.html">Grammar</a> &middot; <a href="https://online.jbc-lang.org/">Playground</a> &middot; <a href="https://github.com/jbc-lang/jbcc">jbcc compiler</a> &middot; <a href="/jfiles/">Data files explorer</a> &middot; <a id="source" href="https://github.com/jbc-lang/jbc-language">Source on GitHub</a></div></footer></div>
 </main>
 </body>
 </html>
