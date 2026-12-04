@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 # Keep in step with `version` in jbc-playground/jbcc-wheel.mjs.
-JBCC_VERSION = "0.17.0"
+JBCC_VERSION = "0.18.0"
 RUN_SECONDS = 5
 # A block that prints cursor codes opens in the playground's terminal, whose
 # time limit is 30 seconds; the margin covers a slower run in the browser.
