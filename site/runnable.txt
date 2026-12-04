@@ -1,10 +1,13 @@
-# Code blocks that jbcc 0.16.0, the playground's compiler, builds and runs
+# Code blocks that jbcc 0.17.0, the playground's compiler, builds and runs
 # prints something and exits with status 0, or stops with the error it shows:
 # <chapter file name> <hashes>.
 # Written by check_examples.py (`just examples`); do not edit by hand.
+@ d0a3bf10
+@data 31841412
 @date 05a9c1be
 @day a9f93df3
 @eof 137876ec
+@time 592d6f0d
 @userroot_@userthread_and_@userstats cc175923
 abort ca90103a
 abs 2ce5b5e7
@@ -42,6 +45,7 @@ chars 9cad26fe
 checksum 40a335dc
 clear dafa3731
 clearcommon cede39e0
+cleardata 54c75e6c
 clearselect 0a92d939
 col1_and_col2 5f7b2a1c
 collectdata 7241320b
@@ -55,6 +59,7 @@ convert_statement acc33a62
 cos d9a540b5
 count 2fe282f9 8039da0c
 counts f03824a5
+crt 0f66ba51
 date 9e88c89f
 dcount 05f9352d
 del e8c3f295
@@ -127,15 +132,17 @@ numeric_variables 25a3d509
 oconv 78f5d86f 708d15ea 93ffb9d2
 ongoto acda2ec9
 ors 37ebe905
-other_notes 8f850f3c 0229a59a 49309eb5 8fb5997a ddb46708 a734bf22 d86f4e5b
+other_notes 8f850f3c 0229a59a 49309eb5 8fb5997a ddb46708 a734bf22 d86f4e5b bb576429
 out 8091155d
 precision 70ff3658 bdc7a612
 preface 82d92242
+print 155e791f
 printerr bb481033
 procread 305154e0
 pwr 9ba38a2a
 raise 8c94e7c2 78d38a15
 read c68fd020
+readt 8013b536
 recommendations_not_rules 1a22b991 28bc0319 655424e7 d2a436fd
 regexp ad2a823d
 remove 73c1d4aa
@@ -147,6 +154,7 @@ sdiv b5c6849c 2190b027
 seq 91cb8e2c
 seqs 6ac1882c
 several_statements_on_the_same_line 0dd43852 9dd8f70c
+sin 24163fdc
 smul d94f0ad8 fd9faae8
 sort 3ff9a6f6
 splice 56378fd2
