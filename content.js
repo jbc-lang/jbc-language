@@ -29,6 +29,8 @@
   // lists in site/runnable.txt the blocks that jbcc builds and runs, by a
   // hash of their text, and the build puts this page's hashes in
   // <meta name="jbc-runnable">; a block whose text changed gets no button.
+  // A hash followed by ":t" is a block that prints cursor codes, which opens
+  // in the playground's terminal.
   const PLAYGROUND = location.hostname === "localhost" ? "http://127.0.0.1:18767/" : "https://online.jbc-lang.org/";
   const runnableElement = document.querySelector('meta[name="jbc-runnable"]');
   const runnable = new Set(runnableElement ? runnableElement.content.split(" ") : []);
@@ -40,14 +42,15 @@
     return value.toString(16).padStart(8, "0");
   }
 
-  function playgroundAddress(source, chapter) {
+  function playgroundAddress(source, chapter, terminal) {
     let binary = "";
     for (const byte of new TextEncoder().encode(source)) binary += String.fromCharCode(byte);
     const code = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     // The playground names the file after the chapter: "locate" opens as locate.b.
     const name = chapter.replace(/[^A-Za-z0-9_.-]/g, "_").replace(/^[.-]+/, "").slice(0, 64);
-    // run=1 asks the playground to run the block at once.
-    return PLAYGROUND + "#" + (name ? "name=" + name + "&" : "") + "code=" + code + "&run=1";
+    // run=1 asks the playground to run the block at once, and term=1 to
+    // show its output in the terminal.
+    return PLAYGROUND + "#" + (name ? "name=" + name + "&" : "") + "code=" + code + "&run=1" + (terminal ? "&term=1" : "");
   }
 
   function codeButton(text, label) {
@@ -72,14 +75,16 @@
     const barElement = document.createElement("span");
     barElement.className = "code-buttons";
     const text = codeText(preElement);
-    if (runnable.size && text.trim() && runnable.has(fnv1a(text))) {
+    const hash = fnv1a(text);
+    const terminal = runnable.has(hash + ":t");
+    if (runnable.size && text.trim() && (terminal || runnable.has(hash))) {
       const runElement = document.createElement("a");
       runElement.className = "copy-button run-button";
       runElement.textContent = "Run";
       runElement.target = "_blank";
       runElement.rel = "noopener";
-      runElement.title = "Open in the jBC playground";
-      runElement.href = playgroundAddress(text, codeChapter);
+      runElement.title = terminal ? "Open in the jBC playground's terminal" : "Open in the jBC playground";
+      runElement.href = playgroundAddress(text, codeChapter, terminal);
       barElement.appendChild(runElement);
     }
     if (navigator.clipboard) {
