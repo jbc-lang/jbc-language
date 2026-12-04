@@ -5,7 +5,8 @@ jBASE multi-value database, used in Temenos TAFC and TAFJ and in T24.
 
 Read it online at **<https://jbc-lang.org/>**.
 
-Try jBC in your browser with the [jBC Playground](https://online.jbc-lang.org/).
+Try jBC in your browser with the [jBC Playground](https://online.jbc-lang.org/),
+which has terminal support for programs that position the cursor.
 For native builds, see [jbcc](https://github.com/jbc-lang/jbcc), the
 experimental jBC-to-C compiler.
 
@@ -240,7 +241,9 @@ have a "Run" button next to "Copy". It opens the block in the playground in
 a new tab, as a file named after the chapter (`locate.b`), and runs it at
 once. The source travels in the address after `#`
 (`#name=locate&code=<base64url>&run=1`), which the browser never sends to a
-server; `run=1` is what makes the playground run it.
+server; `run=1` is what makes the playground run it. A block that prints
+cursor codes, as `@(col, row)` does, also gets `term=1`, which opens it in
+the playground's terminal.
 Locally, `just dev` pages open a playground served on
 `http://127.0.0.1:18767/` (`just dev` in jbc-playground).
 
@@ -249,10 +252,12 @@ It takes every code block of the built chapter pages as `content.js` reads
 it, then:
 
 1. translates it with `jbcc.browser`, the translator the playground runs,
-   which refuses what a browser cannot do (files, `EXECUTE`, terminal
-   control, `SYSTEM`);
+   which refuses what a browser cannot do (files, `EXECUTE`, reading
+   keys);
 2. builds the rest natively with the same jbcc version and runs each with
-   no input for up to five seconds.
+   no input for up to five seconds. A block that prints cursor codes has
+   25 seconds, since the playground's terminal gives a run 30, and is
+   listed with `:t` after its hash.
 
 A block that builds, prints something and exits with status 0 is listed in
 `site/runnable.txt` by a hash of its text. The build puts each chapter's
@@ -264,7 +269,7 @@ with an error, such as the `ABORT` example. They are listed by hash in
 nonzero status and a message, which the playground shows with the exit
 status. Add a block there only when its chapter is about that error: a block that fails
 because a file is missing or an emulation differs would show the wrong
-thing. In December 2026, with jbcc 0.17.0, 229 of the 1,052 blocks qualified.
+thing. In December 2026, with jbcc 0.17.0, 230 of the 1,052 blocks qualified, 5 of them for the terminal.
 
 Run `just examples` after changing code in the guide, and when the
 playground moves to another jbcc version (`JBCC_VERSION` in
